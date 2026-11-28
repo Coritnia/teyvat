@@ -197,6 +197,67 @@ input,select{font:inherit;color:var(--ink);background:#0c1333;border:1px solid v
 .stake .sh{display:flex;align-items:center;gap:6px;margin-bottom:8px}
 .stake .pgrid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
 .gb .cell.multi{box-shadow:inset 0 0 0 2px var(--oc),inset 0 0 0 4px rgba(255,255,255,.35),0 3px 0 #060a1f,0 6px 12px rgba(0,0,0,.45)}
+
+/* кубики */
+.cube3{perspective:600px;display:inline-block;--s:36px;width:var(--s);height:var(--s);flex:none}
+.cube3.big{--s:calc(var(--u)*8.6)}
+.cube{position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(calc(var(--fx) - 14deg)) rotateY(calc(var(--fy) + 18deg))}
+.cube.idle{opacity:.8}
+.cube.roll{animation:cuberoll 1.1s cubic-bezier(.2,.75,.25,1)}
+@keyframes cuberoll{0%{transform:translateY(calc(var(--s)*-1.4)) rotateX(calc(var(--fx) + var(--sx,720deg))) rotateY(calc(var(--fy) + var(--sy,540deg)))}55%{transform:translateY(calc(var(--s)*.12)) rotateX(calc(var(--fx) - 30deg)) rotateY(calc(var(--fy) + 40deg))}75%{transform:translateY(calc(var(--s)*-.12))}100%{transform:rotateX(calc(var(--fx) - 14deg)) rotateY(calc(var(--fy) + 18deg))}}
+.cf{position:absolute;inset:0;border-radius:18%;background:radial-gradient(circle at 30% 25%,#fffaf0,#efe4cc 65%,#d9c79f);box-shadow:inset 0 0 calc(var(--s)*.12) rgba(120,95,50,.45);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:14%;backface-visibility:hidden}
+.cf i{width:62%;height:62%;margin:auto;border-radius:50%}
+.cf i.on{background:radial-gradient(circle at 35% 30%,#4a4466,#1a1630);box-shadow:inset 0 1px 1px rgba(255,255,255,.25)}
+.cf.c1 i.on{background:radial-gradient(circle at 35% 30%,#ff7a7a,#b3122d);width:80%;height:80%}
+.c1{transform:translateZ(calc(var(--s)/2))}.c6{transform:rotateY(180deg) translateZ(calc(var(--s)/2))}
+.c3{transform:rotateY(90deg) translateZ(calc(var(--s)/2))}.c4{transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}
+.c5{transform:rotateX(90deg) translateZ(calc(var(--s)/2))}.c2{transform:rotateX(-90deg) translateZ(calc(var(--s)/2))}
+.cdice .cube3{filter:drop-shadow(0 calc(var(--u)*1.2) calc(var(--u)*1.4) rgba(0,0,0,.55))}
+.status .cube3{margin-right:2px}
+/* фишки в пути */
+.mtok{position:fixed;z-index:120;width:18px;height:18px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.7);background-image:radial-gradient(circle at 35% 30%,rgba(255,255,255,.8),transparent 45%)!important;pointer-events:none}
+.mtok.hop{animation:hop .17s ease-out}
+@keyframes hop{50%{transform:translateY(-9px) scale(1.12)}}
+/* лента событий */
+#feed{position:fixed;left:12px;bottom:12px;z-index:230;display:flex;flex-direction:column;gap:6px;max-width:min(360px,calc(100vw - 24px));pointer-events:none}
+.fi{display:flex;gap:10px;align-items:center;background:rgba(12,18,48,.94);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;line-height:1.3;box-shadow:0 6px 18px rgba(0,0,0,.45);animation:fin .35s ease-out;transition:opacity .4s,transform .4s}
+.fi.out{opacity:0;transform:translateX(-20px)}
+@keyframes fin{from{opacity:0;transform:translateX(-30px)}}
+.fav{width:38px;height:38px;flex:none;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px var(--mc)}
+.fav img{width:100%;height:100%;object-fit:cover;object-position:50% 15%}.fav em{display:grid;place-items:center;width:100%;height:100%;font-style:normal;font-family:var(--serif);font-size:18px;color:#fff}
+.fico{width:30px;flex:none;text-align:center;font-size:20px;color:var(--gold2)}
+/* карты Сокровищ и Поручений */
+.tcard{position:fixed;inset:0;z-index:235;display:grid;place-items:center;background:rgba(4,7,20,.55);perspective:1200px;animation:fadein .25s;cursor:pointer}
+.tcard.out{opacity:0;transition:opacity .3s}
+.tc{position:relative;width:min(300px,76vw);aspect-ratio:3/4.2;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.3,.5,1);animation:tcin .6s cubic-bezier(.2,1.2,.4,1)}
+@keyframes tcin{from{transform:translateY(60vh) rotateZ(-20deg) rotateY(30deg)}}
+.tc.open{transform:rotateY(180deg)}
+.tcb,.tcf{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;border:3px solid #f3d27e;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.tc.ch .tcb{background:radial-gradient(circle at 50% 35%,#5b4aa8,#231a55 70%)}.tc.qu .tcb{background:radial-gradient(circle at 50% 35%,#2f7d6b,#12352f 70%)}
+.tcf{transform:rotateY(180deg);background:linear-gradient(170deg,#fbf3df,#ead9b2);color:#2a1c04}
+.tci{font-size:70px;color:#ffe3a3;text-shadow:0 0 30px rgba(255,227,163,.7)}
+.tcn{font-family:var(--serif);font-size:21px;margin:8px 0;color:inherit}.tcb .tcn{color:#ffe3a3}
+.tct{font-family:var(--serif);font-size:19px;line-height:1.35;margin:10px 0 14px}
+.tch{font-size:12px;opacity:.65;margin-top:auto}
+/* обмен */
+.trbar{font-size:13px;background:rgba(233,196,106,.1);border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin-bottom:8px}
+.tcols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:620px){.tcols{grid-template-columns:1fr}}
+.tsd input[type=number]{width:100%;margin-bottom:8px}
+.tgrid{display:flex;flex-direction:column;gap:5px;max-height:46vh;overflow:auto}
+.tit{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:10px;background:rgba(255,255,255,.04);font-size:13px;cursor:pointer}
+.tit.dis{opacity:.45;cursor:default}
+.tit input[type=checkbox]{width:18px;height:18px;min-height:0;flex:none;margin:0;accent-color:#e9c46a}
+@media (min-width:1000px){#feed{left:calc(13vw);bottom:calc(14vh)}}
+.tit .xmi{--u:12px;width:30px;height:30px;flex:none;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px var(--mc)}
+.tit .xmi img{width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+.tit .xmi em{display:grid;place-items:center;width:100%;height:100%;font-style:normal;color:#fff;font-family:var(--serif)}
+/* персонажи в строке игрока */
+.pch{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+.pch .xmi{position:relative;width:22px;height:22px;border-radius:50%;overflow:visible;box-shadow:0 0 0 1.5px var(--mc)}
+.pch .xmi img{width:100%;height:100%;object-fit:cover;object-position:50% 15%;border-radius:50%}
+.pch .xmi em{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;font-style:normal;font-size:11px;color:#fff;font-family:var(--serif)}
+.pch .xmi b{position:absolute;right:-4px;bottom:-4px;font-size:9px;background:#f3d27e;color:#2a1c04;border-radius:6px;padding:0 3px;line-height:12px}
 /* резонансы и реакции */
 .echips{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
 .ech{font-size:11px;line-height:1;padding:3px 6px;border-radius:999px;border:1px solid color-mix(in srgb,var(--ec) 55%,transparent);color:color-mix(in srgb,var(--ec) 70%,#fff);background:color-mix(in srgb,var(--ec) 10%,transparent)}
@@ -303,6 +364,7 @@ input,select{font:inherit;color:var(--ink);background:#0c1333;border:1px solid v
 .gb .cell .tk i{width:calc(var(--u)*2);height:calc(var(--u)*2);border:2px solid #fff;background-image:radial-gradient(circle at 35% 30%,rgba(255,255,255,.75),transparent 45%)!important;box-shadow:0 2px 4px rgba(0,0,0,.7)}
 .board .center{gap:2px}
 .gs .status .die{display:none}
+.gs .status .cube3{display:none}
 .gs .status{padding:12px 14px}
 .cdice{display:flex!important;gap:calc(var(--u)*2.2);margin:calc(var(--u)*1.6) 0 calc(var(--u)*1.2)}
 .die.big{width:calc(var(--u)*9);font-size:calc(var(--u)*4.8);border-radius:calc(var(--u)*1.6);box-shadow:0 calc(var(--u)*.7) 0 #b9a77e,0 calc(var(--u)*1.4) calc(var(--u)*3) rgba(0,0,0,.55)}
@@ -458,6 +520,9 @@ function stakeOf(S, i, pid){ return S.cells[i].chars.filter(x=>x.o===pid); }
 function holders(S, i){ return [...new Set(S.cells[i].chars.map(x=>x.o))]; }
 function hasStake(S, i, pid){ return isB(i) ? S.cells[i].chars.some(x=>x.o===pid) : S.cells[i].owner===pid; }
 function isMort(S, i, pid){ return !!(S.cells[i].mort && S.cells[i].mort[pid]); }
+/* залог: под долю на баннере — половина вложенного (не меньше половины цены клетки), под телепорт/стол — половина цены */
+function mortValue(S, i, pid){ const d = CELLS[i]; if (!isB(i)) return Math.round(d.price/2); const n = stakeOf(S,i,pid).length; return Math.max(Math.round(d.price/2), Math.round(n*d.pull/2)); }
+function mortStored(S, i, pid){ const v = S.cells[i].mort[pid]; return typeof v==='number' ? v : Math.round(CELLS[i].price/2); }
 function charCount(S, p){ return S.cells.reduce((n,c)=>n + c.chars.filter(x=>x.o===p.id).length, 0); }
 function elemCount(S, p){ const m = {}; S.cells.forEach(c=>{ for (const x of c.chars) if (x.o===p.id){ const e = charOf(S,x.id).e; m[e] = (m[e]||0)+1; } }); return m; }
 function hasRes(S, p, e){ return (elemCount(S,p)[e]||0) >= RES_NEED; }
@@ -503,7 +568,7 @@ function rentShares(S, i, payerId, diceSum){
 function rentOf(S, i, diceSum, payerId){ return rentShares(S, i, payerId===undefined ? null : payerId, diceSum).reduce((a,x)=>a+x.r, 0); }
 function netWorth(S, p){
   let w = p.mora; S.cells.forEach((c,i)=>{ const d = CELLS[i];
-    if (isB(i)){ const n = c.chars.filter(x=>x.o===p.id).length; if (n) w += isMort(S,i,p.id) ? d.price/2 : n*d.pull; }
+    if (isB(i)){ const n = c.chars.filter(x=>x.o===p.id).length; if (n) w += isMort(S,i,p.id) ? Math.max(0, n*d.pull - mortStored(S,i,p.id)) : n*d.pull; }
     else if (c.owner===p.id) w += isMort(S,i,p.id) ? d.price/2 : d.price; });
   return Math.round(w);
 }
@@ -554,7 +619,7 @@ function liquidate(S, p, need){
   const mine = S.cells.map((c,i)=>i).filter(i=>hasStake(S,i,p.id)).sort((a,b)=>CELLS[a].price-CELLS[b].price);
   const release = (i)=>{ const c = S.cells[i]; const k = c.chars.map(x=>x.o).lastIndexOf(p.id); const x = c.chars.splice(k,1)[0]; const v = Math.round(CELLS[i].pull/2); p.mora += v; log(S, `${p.name} отпускает ${charOf(S,x.id).n} (+${v}).`); if (!stakeOf(S,i,p.id).length){ delete c.mort[p.id]; delete c.cat[p.id]; } };
   for (const i of mine){ if (!isB(i)) continue; while (p.mora < need && stakeOf(S,i,p.id).length>1) release(i); }
-  for (const i of mine){ if (p.mora >= need) break; if (!isMort(S,i,p.id)){ S.cells[i].mort[p.id] = true; p.mora += Math.round(CELLS[i].price/2); log(S, `${p.name} закладывает долю «${CELLS[i].n}» (+${Math.round(CELLS[i].price/2)}).`); } }
+  for (const i of mine){ if (p.mora >= need) break; if (!isMort(S,i,p.id)){ const v = mortValue(S,i,p.id); S.cells[i].mort[p.id] = v; p.mora += v; log(S, `${p.name} закладывает ${isB(i)?'долю ':''}«${CELLS[i].n}» (+${v}).`); } }
 }
 function bankrupt(S, p, to){
   p.bankrupt = true; log(S, `${p.name} — банкрот! Его персонажи и клетки освобождаются.`);
@@ -573,6 +638,7 @@ function moveTo(S, p, i, passStart){
 }
 function passGo(S, p){ let n = START_PAY; const hl = resLevel(S,p,'Гидро'); if (hl) n += hl===2 ? 200 : 100; p.mora += n; log(S, `${p.name} проходит Статую Семи: +${n}.`); }
 function move(S, p, steps){
+  S.lastMove = {pid:p.id, steps, seq:(S.seq||0)+1};
   const np = (p.pos + steps) % 40; if (np < p.pos) passGo(S, p); p.pos = np; landOn(S, p);
 }
 function landOn(S, p){
@@ -639,6 +705,9 @@ function act(S, pid, a){
   if (S.phase!=='play') return {err:'Игра не идёт'};
   const p = cur(S);
   if (a.t==='concede'){ const q = S.players.find(x=>x.id===pid); if (!q || q.bankrupt) return {err:'—'}; log(S, `${q.name} сдаётся.`); const wasTurn = q===p; bankrupt(S, q, null); if (wasTurn && S.phase==='play') nextTurn(S); return {ok:1}; }
+  const q = S.players.find(x=>x.id===pid);
+  if (q && !q.bankrupt && ['mortgage','unmortgage','sell','tradeAccept','tradeDecline','tradeCancel'].includes(a.t)) return manage(S, q, a);
+  if (a.t==='tradeOffer') return tradeOffer(S, p, pid, a);
   if (p.id!==pid) return {err:'Сейчас не ваш ход'};
   if (a.t==='roll'){
     if (S.stage!=='roll') return {err:'Нельзя бросать'};
@@ -680,9 +749,6 @@ function act(S, pid, a){
     const cost = pullCost(S, p, i); if (p.mora < cost) return {err:'Не хватает моры'};
     p.mora -= cost; doPull(S, p, i); return {ok:1};
   }
-  if (a.t==='mortgage'){ const i = a.cell, c = S.cells[i]; if (!c || !hasStake(S,i,p.id) || isMort(S,i,p.id)) return {err:'—'}; if (isB(i) && stakeOf(S,i,p.id).length>1) return {err:'Сначала отпустите своих персонажей, кроме одного'}; c.mort[p.id] = true; const v = Math.round(CELLS[i].price/2); p.mora += v; log(S, `${p.name} закладывает ${isB(i)?'долю ':''}«${CELLS[i].n}» (+${v}).`); return {ok:1}; }
-  if (a.t==='unmortgage'){ const i = a.cell, c = S.cells[i]; if (!c || !isMort(S,i,p.id)) return {err:'—'}; const v = Math.round(CELLS[i].price*0.55); if (p.mora < v) return {err:'Не хватает моры'}; p.mora -= v; delete c.mort[p.id]; log(S, `${p.name} выкупает ${isB(i)?'долю ':''}«${CELLS[i].n}» (−${v}).`); return {ok:1}; }
-  if (a.t==='sell'){ const i = a.cell, c = S.cells[i]; if (!c || !isB(i) || isMort(S,i,p.id) || !stakeOf(S,i,p.id).length) return {err:'—'}; const k = c.chars.map(x=>x.o).lastIndexOf(p.id); const x = c.chars.splice(k,1)[0]; const v = Math.round(CELLS[i].pull/2); p.mora += v; if (!stakeOf(S,i,p.id).length) delete c.cat[p.id]; log(S, `${p.name} отпускает ${charOf(S,x.id).n} (+${v}) — персонаж снова свободен.`); return {ok:1}; }
   if (a.t==='end'){
     if (S.pending) { S.pending = null; }
     if (S.stage==='act' || S.stage==='end'){
@@ -692,6 +758,57 @@ function act(S, pid, a){
     return {err:'Сначала бросьте кубики'};
   }
   return {err:'Неизвестное действие'};
+}
+/* управление имуществом — можно в любой момент партии, не только в свой ход */
+function manage(S, p, a){
+  if (a.t==='mortgage'){ const i = a.cell, c = S.cells[i]; if (!c || !hasStake(S,i,p.id) || isMort(S,i,p.id)) return {err:'Нечего закладывать'}; const v = mortValue(S,i,p.id); c.mort[p.id] = v; p.mora += v; log(S, `${p.name} закладывает ${isB(i)?'долю ':''}«${CELLS[i].n}» (+${v}).`); return {ok:1}; }
+  if (a.t==='unmortgage'){ const i = a.cell, c = S.cells[i]; if (!c || !isMort(S,i,p.id)) return {err:'—'}; const v = Math.round(mortStored(S,i,p.id)*1.1); if (p.mora < v) return {err:'Не хватает моры'}; p.mora -= v; delete c.mort[p.id]; log(S, `${p.name} выкупает ${isB(i)?'долю ':''}«${CELLS[i].n}» (−${v}).`); return {ok:1}; }
+  if (a.t==='sell'){ const i = a.cell, c = S.cells[i]; if (!c || !isB(i) || isMort(S,i,p.id) || !stakeOf(S,i,p.id).length) return {err:'—'}; const k = c.chars.map(x=>x.o).lastIndexOf(p.id); const x = c.chars.splice(k,1)[0]; const v = Math.round(CELLS[i].pull/2); p.mora += v; if (!stakeOf(S,i,p.id).length) delete c.cat[p.id]; log(S, `${p.name} отпускает ${charOf(S,x.id).n} (+${v}) — персонаж снова свободен.`); return {ok:1}; }
+  const t = S.trade; if (!t) return {err:'Нет предложения обмена'};
+  if (a.t==='tradeCancel'){ if (t.from!==p.id) return {err:'—'}; S.trade = null; log(S, `${p.name} отзывает предложение обмена.`); return {ok:1}; }
+  if (t.to!==p.id) return {err:'Это предложение не вам'};
+  if (a.t==='tradeDecline'){ S.trade = null; log(S, `${p.name} отказывается от обмена.`); return {ok:1}; }
+  if (a.t==='tradeAccept') return tradeApply(S);
+}
+/* ---------- обмен ---------- */
+function tradeValid(S, from, side){
+  if ((side.mora||0) < 0 || (side.mora||0) > from.mora) return 'Не хватает моры для обмена';
+  for (const id of side.chars||[]){ if (takenBy(S,id)!==from.id) return 'Персонаж уже не принадлежит игроку';
+    if (S.cells.some((c,i)=>c.chars.some(x=>x.id===id && x.o===from.id) && isMort(S,i,from.id))) return 'Нельзя менять персонажа с заложенной доли'; }
+  for (const i of side.cells||[]){ const c = S.cells[i]; if (!c || isB(i) || c.owner!==from.id || isMort(S,i,from.id)) return 'Клетка недоступна для обмена'; }
+  return null;
+}
+function tradeValue(S, side){
+  let v = side.mora||0;
+  for (const id of side.chars||[]) S.cells.forEach((c,i)=>c.chars.forEach(x=>{ if (x.id===id) v += CELLS[i].pull*3*(charOf(S,id).r===5 ? 2.5 : 1); }));
+  for (const i of side.cells||[]) v += CELLS[i].price*1.3;
+  return v;
+}
+function tradeDesc(S, side){ const parts = []; if (side.mora) parts.push(side.mora+' моры'); for (const id of side.chars||[]) parts.push(charOf(S,id).n); for (const i of side.cells||[]) parts.push('«'+CELLS[i].n+'»'); return parts.join(', ') || 'ничего'; }
+function tradeOffer(S, p, pid, a){
+  if (p.id!==pid) return {err:'Предлагать обмен можно только в свой ход'};
+  if (S.stage!=='act' && S.stage!=='end' && S.stage!=='roll') return {err:'Сначала закончите действие'};
+  if (S.trade) return {err:'Уже есть открытое предложение'};
+  const to = S.players.find(x=>x.id===a.to); if (!to || to.bankrupt || to===p) return {err:'Выберите игрока'};
+  const give = {mora:Math.round(a.give&&a.give.mora||0), chars:(a.give&&a.give.chars)||[], cells:(a.give&&a.give.cells)||[]};
+  const get = {mora:Math.round(a.get&&a.get.mora||0), chars:(a.get&&a.get.chars)||[], cells:(a.get&&a.get.cells)||[]};
+  if (!give.mora && !give.chars.length && !give.cells.length && !get.mora && !get.chars.length && !get.cells.length) return {err:'Пустое предложение'};
+  const e = tradeValid(S, p, give) || tradeValid(S, to, get); if (e) return {err:e};
+  S.trade = {from:p.id, to:to.id, give, get, seq:(S.seq||0)+1};
+  log(S, `${p.name} предлагает ${to.name} обмен: отдаёт ${tradeDesc(S,give)} — просит ${tradeDesc(S,get)}.`);
+  if (to.bot || to.away){ const ok = tradeValue(S, give) >= tradeValue(S, get)*1.1; if (ok) return tradeApply(S); S.trade = null; log(S, `${to.name} отказывается от обмена.`); }
+  return {ok:1};
+}
+function tradeApply(S){
+  const t = S.trade, A = S.players.find(x=>x.id===t.from), B = S.players.find(x=>x.id===t.to);
+  const e = tradeValid(S, A, t.give) || tradeValid(S, B, t.get); if (e){ S.trade = null; log(S, 'Обмен сорвался: '+e.toLowerCase()+'.'); return {err:e}; }
+  const move = (X, Y, side)=>{ X.mora -= side.mora||0; Y.mora += side.mora||0;
+    for (const id of side.chars||[]) S.cells.forEach(c=>c.chars.forEach(x=>{ if (x.id===id && x.o===X.id) x.o = Y.id; }));
+    for (const i of side.cells||[]) S.cells[i].owner = Y.id; };
+  move(A, B, t.give); move(B, A, t.get);
+  S.lastTrade = {from:A.id, to:B.id, give:t.give, get:t.get, seq:S.seq+1};
+  log(S, `Обмен состоялся: ${A.name} отдаёт ${tradeDesc(S,t.give)}, ${B.name} — ${tradeDesc(S,t.get)}.`);
+  S.trade = null; return {ok:1};
 }
 function roll(S){ S.dice = [1+rint(6), 1+rint(6)]; S.rollSeq = (S.rollSeq||0)+1; }
 function afterRoll(S, p, fromJail){
@@ -715,6 +832,7 @@ function nextTurn(S){
   const n = S.players.length; let t = S.turn;
   for (let k=0;k<n;k++){ t = (t+1)%n; if (t===0) { S.round++; } if (!S.players[t].bankrupt) break; }
   if (S.round > S.maxRounds && S.maxRounds>0){ endGame(S); return; }
+  if (S.trade){ S.trade = null; }
   S.turn = t; beginTurn(S); log(S, `Ход: ${cur(S).name}.`);
 }
 
@@ -732,7 +850,7 @@ function botStep(S){
   if (S.stage==='act' || S.stage==='end'){
     if (p.freePulls){ const i = S.cells.findIndex((c,j)=>hasStake(S,j,p.id) && isB(j) && canPullAt(S,p,j)); if (i>=0) return {t:'freePull', cell:i}; }
     // выкуп заложенного
-    const m = S.cells.findIndex((c,j)=>isMort(S,j,p.id) && p.mora - CELLS[j].price*0.55 > reserve*2); if (m>=0) return {t:'unmortgage', cell:m};
+    const m = S.cells.findIndex((c,j)=>isMort(S,j,p.id) && p.mora - mortStored(S,j,p.id)*1.1 > reserve*2); if (m>=0) return {t:'unmortgage', cell:m};
     // молитвы на полных регионах
     for (const reg in REG_CELLS){ if (!ownsRegion(S,p,reg)) continue; const opts = REG_CELLS[reg].filter(i=>canPullAt(S,p,i)).sort((a,b)=>S.cells[a].chars.length-S.cells[b].chars.length);
       if (opts.length && p.mora - pullCost(S,p,opts[0]) > reserve*1.5) return {t:'pullAt', cell:opts[0]}; }
@@ -741,7 +859,7 @@ function botStep(S){
   return null;
 }
 
-if (typeof module!=='undefined') module.exports = {migrateState, resLevel, rentShares, rentFor, holders, stakeOf, hasStake, isMort, poolFor, takenBy, canPullAt, isB, newGame, addPlayer, startGame, act, botStep, rentOf, netWorth, CELLS, REG_CELLS, ownsRegion, cellReaction, elemCount, hasRes, pullCost, charOf, DEFAULT_ROSTER, buildRoster, RESONANCE, REACTIONS, ELEM, REGIONS, alive, cur};
+if (typeof module!=='undefined') module.exports = {mortValue, mortStored, tradeValue, migrateState, resLevel, rentShares, rentFor, holders, stakeOf, hasStake, isMort, poolFor, takenBy, canPullAt, isB, newGame, addPlayer, startGame, act, botStep, rentOf, netWorth, CELLS, REG_CELLS, ownsRegion, cellReaction, elemCount, hasRes, pullCost, charOf, DEFAULT_ROSTER, buildRoster, RESONANCE, REACTIONS, ELEM, REGIONS, alive, cur};
 
 /* ===================== ANIVERSE: сеть ===================== */
 /* Хост держит игру. Связь браузер↔браузер через PeerJS (нужен интернет),
@@ -818,7 +936,11 @@ function scheduleBots(){
   if (p.bot){ botTimer = setTimeout(()=>{ const a = botStep(G_S); if (a){ const r = act(G_S, p.id, a); if (r && r.err) act(G_S, p.id, {t:'end'}); } hostChanged(); }, BOT_DELAY()); }
   else if (p.away){ awayTimer = setTimeout(()=>{ if (cur(G_S)===p && p.away){ const a = botStep(G_S); if (a){ const r = act(G_S, p.id, a); if (r && r.err) act(G_S, p.id, {t:'end'}); } hostChanged(); } }, 4000); }
 }
-function BOT_DELAY(){ const st = G_S.stage; return st==='roll' ? 700 : st==='decide' ? 900 : 650; }
+let lastMoveSeen = null;
+/* боты ходят в темпе, за которым можно следить: ждём, пока фишка дойдёт, и даём рассмотреть молитву */
+function BOT_DELAY(){ const st = G_S.stage; let d = st==='roll' ? 900 : st==='decide' ? 1300 : 1000;
+  const lm = G_S.lastMove; if (lm && lm.seq!==lastMoveSeen){ lastMoveSeen = lm.seq; d += Math.min(12, lm.steps)*170 + 300; }
+  return d; }
 
 /* ----- клиент ----- */
 async function joinRoom(code, name){
@@ -859,7 +981,7 @@ function setStatus(s){ NET.status = s; const el = document.getElementById('netSt
 function leaveRoom(){ try{ NET.peer && NET.peer.destroy(); }catch(e){} try{ NET.bc && NET.bc.close(); }catch(e){} NET.role = null; NET.links.clear(); NET.link = null; NET.peer = null; NET.bc = null; G_S = null; clearTimeout(botTimer); clearTimeout(awayTimer); try{ localStorage.removeItem('aniverse_game'); localStorage.removeItem('aniverse_session'); }catch(e){} }
 
 /* ===================== ANIVERSE: интерфейс ===================== */
-let G_S = null, USE_BC = false, SEEN = {pull:0, card:0, rent:0, roll:0, emote:0};
+let G_S = null, USE_BC = false, SEEN = {pull:0, card:0, rent:0, roll:0, emote:0, trade:0, offer:0, react:0};
 const $ = s=>document.querySelector(s), $$ = s=>[...document.querySelectorAll(s)];
 const esc = s=>String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(()=>el.classList.remove('on'), 2400); }
@@ -992,7 +1114,7 @@ function game(){
   const p = cur(S), me = playerById(NET.myPid);
   const cells = CELLS.map((d,i)=>{
     const [r,c] = cellRC(i), st = S.cells[i], side = sideOf(i), own = ownLook(i);
-    const tokens = S.players.filter(x=>!x.bankrupt && x.pos===i).map(x=>`<i style="background:${x.color}"></i>`).join('');
+    const tokens = S.players.filter(x=>!x.bankrupt && x.pos===i).map(x=>`<i data-p="${x.id}" style="background:${x.color}${MOVING[x.id]?';visibility:hidden':''}"></i>`).join('');
     const rc = d.type==='banner' ? REGIONS[d.reg].c : d.type==='tp' ? '#7aa0ff' : d.type==='util' ? '#c0c0d8' : 'transparent';
     const corner = side==='corner';
     return `<div class="cell ${corner?'corner':'side-'+side} ${hasCellArt(i)?'hasart':''} ${own?'own':''} ${own&&own.mort?'mort':''} ${cellOwners(i).length>1?'multi':''} ${p.pos===i&&S.phase==='play'?'hl':''}" style="grid-row:${r};grid-column:${c};--rc:${rc};${own?'--oc:'+own.c:''}" data-cell="${i}">
@@ -1001,16 +1123,16 @@ function game(){
   const dice = `<div class="dice"><div class="die" id="d0">${S.dice[0]||'–'}</div><div class="die" id="d1">${S.dice[1]||'–'}</div></div>`;
   const card = S.card && S.card.seq >= S.seq-3 ? `<div class="cardbox">${esc(S.card.t)}</div>` : '';
   const turnText = S.phase==='over' ? `Победитель: <b class="gd">${esc(playerById(S.winner).name)}</b>` : `Ход: <b style="color:${p.color}">${esc(p.name)}</b> · круг ${S.round}${S.maxRounds?'/'+S.maxRounds:''}`;
-  mount(`<div class="gw"><div class="gs"><div class="status"><div class="die" data-d>${S.dice[0]||'–'}</div><div class="die" data-d>${S.dice[1]||'–'}</div><div class="stx">${turnText}${S.card && S.card.seq >= S.seq-3 ? `<small>${esc(S.card.t)}</small>`:''}</div></div>
+  mount(`<div class="gw"><div class="gs"><div class="status">${cubeHTML(S.dice[0],'sm',0)}${cubeHTML(S.dice[1],'sm',1)}<div class="stx">${turnText}${S.card && S.card.seq >= S.seq-3 ? `<small>${esc(S.card.t)}</small>`:''}</div></div>
     <div class="road" id="road">${CELLS.map((d,i)=>roadCard(i)).join('')}</div>
     <div class="gcols"><div class="gc1"><div class="panel" id="acts" style="margin-top:4px">${actionsHTML()}</div>
     <div class="panel"><h3 class="dsk" style="margin:0 0 8px">Игроки</h3><div class="plist">${S.players.map(x=>{ const ec = elemCount(S,x); const res = Object.keys(ec).filter(e=>ec[e]>=3);
-      return `<div class="pl ${x===p&&S.phase==='play'?'turn':''} ${x.bankrupt?'out':''}" data-pl="${x.id}"><span class="dot" style="background:${x.color}"></span><span class="grow">${esc(x.name)}${x.id===NET.myPid&&NET.role!=='local'?' <span class="muted">(ты)</span>':''}${x.bot?' <span class="chip">бот</span>':''}${x.away?' <span class="chip">не в сети</span>':''}${x.jail?' <span class="chip">Меропид</span>':''}${x.frozen?' <span class="chip" style="color:#9fe3ff">заморожен</span>':''}${x.burn?' <span class="chip" style="color:#ff9b6b">горит</span>':''}${x.shield?' <span class="chip" style="color:#f3d27e">щит</span>':''}${x.superc?' <span class="chip" style="color:#c7a7ff">уязвим</span>':''}<br>${elemChips(S,x)}${ownChips(x)}</span><span style="text-align:right"><b class="gd">${x.mora}</b><br><span class="muted" style="font-size:11.5px">всего ${netWorth(S,x)}</span></span></div>`; }).join('')}</div></div>
+      return `<div class="pl ${x===p&&S.phase==='play'?'turn':''} ${x.bankrupt?'out':''}" data-pl="${x.id}"><span class="dot" style="background:${x.color}"></span><span class="grow">${esc(x.name)}${x.id===NET.myPid&&NET.role!=='local'?' <span class="muted">(ты)</span>':''}${x.bot?' <span class="chip">бот</span>':''}${x.away?' <span class="chip">не в сети</span>':''}${x.jail?' <span class="chip">Меропид</span>':''}${x.frozen?' <span class="chip" style="color:#9fe3ff">заморожен</span>':''}${x.burn?' <span class="chip" style="color:#ff9b6b">горит</span>':''}${x.shield?' <span class="chip" style="color:#f3d27e">щит</span>':''}${x.superc?' <span class="chip" style="color:#c7a7ff">уязвим</span>':''}<br>${elemChips(S,x)}${pcharRow(S,x)}${ownChips(x)}</span><span style="text-align:right"><b class="gd">${x.mora}</b><br><span class="muted" style="font-size:11.5px">всего ${netWorth(S,x)}</span></span></div>`; }).join('')}</div></div>
     ${NET.role!=='local'?`<div class="emotes">${['Удачи!','Ха-ха','Ну нет…','Красиво!','GG'].map(e=>`<button class="sm ghost" data-emo="${e}">${e}</button>`).join('')}</div>`:''}
     <div class="row"><button class="ghost grow" id="menuBtn">Меню</button></div>${resPanel()}</div>
     <div class="gc2"><div class="panel"><h3 style="margin:0 0 6px">Летопись</h3><div class="log">${S.log.slice().reverse().slice(0,80).map(l=>`<div>${esc(l)}</div>`).join('')}</div></div></div></div></div>
     <div class="gb"><h3 style="margin:14px 0 6px">Карта поля</h3>
-    <div class="board" id="board">${cells}<div class="center"><div class="logo">Aniverse</div><div class="cdice"><div class="die big" data-d>${S.dice[0]||'–'}</div><div class="die big" data-d>${S.dice[1]||'–'}</div></div><div class="ctext">${turnText}</div>${card}<div class="cev">${S.log.slice(-4).reverse().map((l,k)=>`<div style="opacity:${1-k*0.2}">${esc(l)}</div>`).join('')}</div></div></div></div></div>`);
+    <div class="board" id="board">${cells}<div class="center"><div class="logo">Aniverse</div><div class="cdice">${cubeHTML(S.dice[0],'big',0)}${cubeHTML(S.dice[1],'big',1)}</div><div class="ctext">${turnText}</div>${card}<div class="cev">${S.log.slice(-4).reverse().map((l,k)=>`<div style="opacity:${1-k*0.2}">${esc(l)}</div>`).join('')}</div></div></div></div></div>`);
   $('#app').classList.add('g'); fitBoard();
   $$('.board [data-cell]').forEach(el=>el.onclick=()=>{ if (wide()) return cellInfo(+el.dataset.cell); scrollRoad(+el.dataset.cell, true); document.getElementById('road').scrollIntoView({behavior:'smooth', block:'center'}); });
   $$('.road [data-rc]').forEach(el=>el.onclick=()=>cellInfo(+el.dataset.rc));
@@ -1025,7 +1147,8 @@ function game(){
 function actionsHTML(){
   const S = G_S; if (S.phase==='over') return `<div class="row"><button class="gold grow" id="aOver">Итоги партии</button></div>`;
   const p = cur(S), mine = myTurn();
-  if (!mine) return `<div class="muted">${p.bot?'Ходит бот':'Ходит'} <b style="color:${p.color}">${esc(p.name)}</b>…${p.away?' (не в сети — сходит бот)':''}</div>`;
+  const tr = S.trade ? `<div class="trbar">${isMe(S.trade.from)?`Ждём ответа <b>${esc(playerById(S.trade.to).name)}</b> на обмен… <button class="sm ghost" id="trCancel">Отозвать</button>`:isMe(S.trade.to)?`<b>${esc(playerById(S.trade.from).name)}</b> предлагает тебе обмен. <button class="sm gold" id="trShow">Посмотреть</button>`:`Идёт обмен: ${esc(playerById(S.trade.from).name)} → ${esc(playerById(S.trade.to).name)}`}</div>` : '';
+  if (!mine) return tr + `<div class="muted">${p.bot?'Ходит бот':'Ходит'} <b style="color:${p.color}">${esc(p.name)}</b>…${p.away?' (не в сети — сходит бот)':''}</div>`;
   const who = NET.role==='local' ? `<div class="muted" style="font-size:13px;margin-bottom:6px">Ход игрока <b style="color:${p.color}">${esc(p.name)}</b></div>` : '';
   let h = '';
   if (S.stage==='roll') h = `<button class="gold grow" data-a="roll">Бросить кубики</button>`;
@@ -1041,9 +1164,39 @@ function actionsHTML(){
     const again = S.stage==='act' && S.dice[0]===S.dice[1] && S.doubles>0 && S.doubles<3 && !p.jail;
     h = `<div class="row"><button class="gold grow" data-a="end">${again?'Бросить ещё раз (дубль)':'Закончить ход'}</button></div><div class="muted" style="font-size:12px;margin-top:6px">Нажми на свою клетку, чтобы молиться (если весь регион твой), закладывать или отпускать персонажей.${p.freePulls?` <b class="gd">Бесплатных молитв: ${p.freePulls}.</b>`:''}</div>`;
   }
-  return who + h;
+  const canTrade = (S.stage==='roll' || S.stage==='act' || S.stage==='end') && !S.trade && alive(S).length>1;
+  return who + tr + h + (canTrade ? `<div class="row" style="margin-top:8px"><button class="grow ghost" id="trOpen">⇄ Предложить обмен</button></div>` : '');
 }
-function bindActions(){ $$('[data-a]').forEach(b=>b.onclick=()=>{ b.disabled = true; sendAct({t:b.dataset.a}); }); const o = $('#aOver'); if (o) o.onclick = gameOver; }
+function bindActions(){ $$('[data-a]').forEach(b=>b.onclick=()=>{ b.disabled = true; sendAct({t:b.dataset.a}); }); const o = $('#aOver'); if (o) o.onclick = gameOver;
+  const t1 = $('#trOpen'); if (t1) t1.onclick = ()=>tradeModal(); const t2 = $('#trCancel'); if (t2) t2.onclick = ()=>sendAct({t:'tradeCancel', as:G_S.trade.from}); const t3 = $('#trShow'); if (t3) t3.onclick = tradeIncoming; }
+/* ---------- обмен ---------- */
+function charsOf(S, pid){ const m = {}; S.cells.forEach((c,i)=>c.chars.forEach(x=>{ if (x.o!==pid) return; (m[x.id] = m[x.id] || {id:x.id, n:0, cells:[], mort:false}).n++; if (!m[x.id].cells.includes(i)) m[x.id].cells.push(i); if (isMort(S,i,pid)) m[x.id].mort = true; })); return Object.values(m).sort((a,b)=>S.roster[b.id].r-S.roster[a.id].r || b.n-a.n); }
+function tradeSide(S, pid, key){
+  const cs = charsOf(S, pid), cells = S.cells.map((c,i)=>i).filter(i=>!isB(i) && S.cells[i].owner===pid && !isMort(S,i,pid)), x = playerById(pid);
+  return `<div class="tsd"><div class="muted" style="font-size:12px;margin-bottom:4px">Мора (есть ${x.mora})</div><input type="number" min="0" max="${x.mora}" step="10" value="0" data-tm="${key}">
+    <div class="tgrid">${cs.map(c=>{ const ch = S.roster[c.id]; return `<label class="tit ${c.mort?'dis':''}" title="${c.cells.map(i=>CELLS[i].n).join(', ')}"><input type="checkbox" data-tc="${key}" value="${c.id}" ${c.mort?'disabled':''}><span class="xmi" style="--mc:${ch.r===5?'#f6d98a':'#b48cff'}">${ART[c.id]?`<img src="${ART[c.id]}" alt="">`:`<em style="background:${ELEM[ch.e]?ELEM[ch.e].c:'#999'}">${esc(ch.n[0])}</em>`}</span><span>${esc(ch.n)}${c.n>1?` <span class="gd">C${c.n-1}</span>`:''}<br><span class="muted" style="font-size:11px">${'★'.repeat(ch.r)}${c.mort?' · в залоге':''}</span></span></label>`; }).join('')}
+    ${cells.map(i=>`<label class="tit"><input type="checkbox" data-tl="${key}" value="${i}"><span class="fico">◈</span><span>${esc(CELLS[i].n)}</span></label>`).join('')}
+    ${!cs.length && !cells.length ? '<div class="muted" style="font-size:12.5px">Персонажей и клеток нет — только мора.</div>' : ''}</div></div>`;
+}
+function tradeModal(toId){
+  const S = G_S, me = cur(S); const others = S.players.filter(x=>!x.bankrupt && x.id!==me.id); toId = toId || others[0].id;
+  const m = modal(`<h2 style="margin-top:0">Обмен</h2><div class="tabs">${others.map(x=>`<button class="${x.id===toId?'on':''}" data-tt="${x.id}" style="${x.id===toId?'':'color:'+x.color}">${esc(x.name)}${x.bot?' (бот)':''}</button>`).join('')}</div>
+    <div class="tcols"><div><h3>Ты отдаёшь</h3>${tradeSide(S, me.id, 'give')}</div><div><h3>Ты получаешь от ${esc(playerById(toId).name)}</h3>${tradeSide(S, toId, 'get')}</div></div>
+    <p class="muted" style="font-size:12px">Персонаж передаётся целиком, со всеми копиями (созвездиями) и местами на баннерах. Персонажей с заложенных долей менять нельзя.${playerById(toId).bot?' Бот соглашается, только если обмен ему выгоден.':''}</p>
+    <div class="row"><button class="gold grow" id="trSend">Предложить</button></div>`);
+  m.querySelectorAll('[data-tt]').forEach(b=>b.onclick=()=>{ closeModal(); tradeModal(b.dataset.tt); });
+  m.querySelector('#trSend').onclick = ()=>{ const side = k=>({mora:+(m.querySelector(`[data-tm="${k}"]`).value||0), chars:[...m.querySelectorAll(`[data-tc="${k}"]:checked`)].map(e=>e.value), cells:[...m.querySelectorAll(`[data-tl="${k}"]:checked`)].map(e=>+e.value)});
+    closeModal(); sendAct({t:'tradeOffer', to:toId, give:side('give'), get:side('get')}); };
+}
+function tradeIncoming(){
+  const S = G_S, t = S.trade; if (!t) return; const a = playerById(t.from), b = playerById(t.to);
+  const show = side=>`<div class="tgrid">${side.mora?`<div class="tit"><span class="fico">◎</span><span><b class="gd">${side.mora}</b> моры</span></div>`:''}${(side.chars||[]).map(id=>{ const ch = S.roster[id]; const n = S.cells.reduce((k,c)=>k+c.chars.filter(x=>x.id===id).length,0); return `<div class="tit"><span class="xmi" style="--mc:${ch.r===5?'#f6d98a':'#b48cff'}">${ART[id]?`<img src="${ART[id]}" alt="">`:`<em style="background:${ELEM[ch.e]?ELEM[ch.e].c:'#999'}">${esc(ch.n[0])}</em>`}</span><span>${esc(ch.n)}${n>1?` <span class="gd">C${n-1}</span>`:''}<br><span class="muted" style="font-size:11px">${'★'.repeat(ch.r)} · ${ch.e}</span></span></div>`; }).join('')}${(side.cells||[]).map(i=>`<div class="tit"><span class="fico">◈</span><span>${esc(CELLS[i].n)}</span></div>`).join('')}${!side.mora&&!(side.chars||[]).length&&!(side.cells||[]).length?'<div class="muted">ничего</div>':''}</div>`;
+  const m = modal(`<h2 style="margin-top:0"><span style="color:${a.color}">${esc(a.name)}</span> предлагает обмен${NET.role==='local'?` для <span style="color:${b.color}">${esc(b.name)}</span>`:''}</h2>
+    <div class="tcols"><div><h3>Ты получаешь</h3>${show(t.give)}</div><div><h3>Ты отдаёшь</h3>${show(t.get)}</div></div>
+    <div class="row"><button class="gold grow" id="trYes">Согласиться</button><button class="grow" id="trNo">Отказаться</button></div>`);
+  m.querySelector('#trYes').onclick = ()=>{ closeModal(); sendAct({t:'tradeAccept', as:t.to}); };
+  m.querySelector('#trNo').onclick = ()=>{ closeModal(); sendAct({t:'tradeDecline', as:t.to}); };
+}
 
 function cellInfo(i){
   const S = G_S, d = CELLS[i], st = S.cells[i], p = cur(S), v = viewer();
@@ -1062,23 +1215,23 @@ function cellInfo(i){
       <h3>Кто может выпасть ${esc(v.name)}</h3><div style="font-size:13px;line-height:1.7">${Object.values(S.roster).filter(x=>x.reg===d.reg || (x.reg==='teyvat' && (d.reg!=='archon' || x.r===5))).sort((a,b)=>b.r-a.r).map(x=>{ const t = takenBy(S,x.id); const tp = t && t!==v.id ? playerById(t) : null;
         return `<span class="chip" style="${x.r===5?'color:var(--gold2);':''}${tp?'opacity:.45;text-decoration:line-through':''}" title="${tp?'у '+esc(tp.name):''}"><span class="el" style="background:${ELEM[x.e].c}"></span>${esc(x.n)}${tp?` <span class="dot" style="display:inline-block;width:8px;height:8px;background:${tp.color}"></span>`:''}</span>`; }).join(' ')}</div>
       <p class="muted" style="font-size:12px">Зачёркнутые уже выбиты другими игроками и тебе не выпадут. Отпущенный персонаж снова становится свободным.</p>`;
-    if (myNow){ const mine = stakeOf(S,i,p.id), full = ownsRegion(S, p, d.reg), cost = pullCost(S,p,i), can = canPullAt(S,p,i);
-      if (mine.length || (full && can)){
-        body += `<div class="row" style="flex-wrap:wrap;margin-top:12px">${can ? (full?`<button class="gold" data-ca="pullAt">Молитва за ${cost}</button>`:'') + (p.freePulls && mine.length?`<button class="gold" data-ca="freePull">Бесплатная молитва</button>`:'') : ''}
-          ${mine.length && !isMort(S,i,p.id)?`<button data-ca="sell">Отпустить своего персонажа (+${Math.round(d.pull/2)})</button>`:''}
-          ${mine.length===1 && !isMort(S,i,p.id)?`<button data-ca="mortgage">Заложить долю (+${Math.round(d.price/2)})</button>`:''}${isMort(S,i,p.id)?`<button data-ca="unmortgage">Выкупить долю (−${Math.round(d.price*0.55)})</button>`:''}</div>
-          ${!full?'<p class="muted" style="font-size:12px">Молиться издалека можно, когда у тебя есть персонаж на каждом баннере региона. Иначе — когда встанешь на эту клетку.</p>':''}`; } }
+    const me = viewer(), mine = stakeOf(S,i,me.id);
+    if (mine.length && !me.bankrupt && S.phase==='play'){
+      const full = ownsRegion(S, me, d.reg), cost = pullCost(S,me,i), can = myNow && me.id===p.id && canPullAt(S,me,i);
+      body += `<div class="row" style="flex-wrap:wrap;margin-top:12px">${can ? (full?`<button class="gold" data-ca="pullAt">Молитва за ${cost}</button>`:'') + (me.freePulls?`<button class="gold" data-ca="freePull">Бесплатная молитва</button>`:'') : ''}
+        ${!isMort(S,i,me.id)?`<button data-ca="sell">Отпустить своего персонажа (+${Math.round(d.pull/2)})</button><button data-ca="mortgage">Заложить долю (+${mortValue(S,i,me.id)})</button>`:`<button data-ca="unmortgage">Выкупить долю (−${Math.round(mortStored(S,i,me.id)*1.1)})</button>`}</div>
+        <p class="muted" style="font-size:12px">Заложить, выкупить или отпустить можно в любой момент, даже не в свой ход. Заложенная доля не приносит ренту.${!full?' Молиться издалека можно, когда у тебя есть персонаж на каждом баннере региона.':''}</p>`; }
   } else if (d.type==='tp' || d.type==='util'){
     const own = st.owner ? playerById(st.owner) : null;
     body = `<div class="kv"><span class="muted">Цена</span><span>${d.price}</span><span class="muted">Владелец</span><span>${own?`<b style="color:${own.color}">${esc(own.name)}</b>`:'свободен'}${own&&isMort(S,i,own.id)?' · <span class="bad">заложен</span>':''}</span><span class="muted">Рента</span><span>${d.type==='tp'?'25 / 50 / 100 / 200 — за 1–4 телепорта':'кубики ×4, а с обоими столами ×10'}</span></div>`;
-    if (myNow && own && own.id===p.id) body += `<div class="row" style="margin-top:12px">${!isMort(S,i,p.id)?`<button data-ca="mortgage">Заложить (+${Math.round(d.price/2)})</button>`:`<button data-ca="unmortgage">Выкупить (−${Math.round(d.price*0.55)})</button>`}</div>`;
+    const me = viewer(); if (own && own.id===me.id && S.phase==='play') body += `<div class="row" style="margin-top:12px">${!isMort(S,i,me.id)?`<button data-ca="mortgage">Заложить (+${mortValue(S,i,me.id)})</button>`:`<button data-ca="unmortgage">Выкупить (−${Math.round(mortStored(S,i,me.id)*1.1)})</button>`}</div>`;
   } else {
     const txt = {start:'Проходя Статую Семи, получаешь 200 моры.', jail:'Крепость Меропид. Выйти: дубль, 50 моры или пропуск. Если просто стоишь здесь — ты в гостях.', park:'Чайник безмятежности — передышка, ничего не происходит.', gojail:'Встал сюда — отправляешься в крепость Меропид.', chance:'Тянешь карту «Сокровища Тейвата».', quest:'Тянешь карту «Поручения Гильдии».', tax:`Плати ${d.amt} моры.`}[d.type];
     body = `<p>${txt||''}</p>`;
   }
   const m = modal(`${hasCellArt(i)?`<div class="cihero ${cellCls(i)}"></div>`:''}<h2 style="margin-top:0">${esc(d.n)}</h2>${body}<div class="row" style="margin-top:10px"><button class="sm ghost" id="ciArt">${hasCellArt(i)?'Заменить арт клетки':'Добавить арт клетки'}</button></div>`);
   m.querySelector('#ciArt').onclick = async ()=>{ const [f] = await pickFiles(false); if (!f) return; const k = cellKey(i); ART[k] = await imgToData(f); await ADB.put(k, ART[k]); cellArtCSS(); closeModal(); toast('Арт клетки сохранён'); rerender(); };
-  m.querySelectorAll('[data-ca]').forEach(b=>b.onclick=()=>{ sendAct({t:b.dataset.ca, cell:i}); closeModal(); });
+  m.querySelectorAll('[data-ca]').forEach(b=>b.onclick=()=>{ const t = b.dataset.ca; sendAct({t, cell:i, as: ['mortgage','unmortgage','sell'].includes(t) ? viewer().id : undefined}); closeModal(); });
 }
 function playerInfo(id){
   const S = G_S, x = playerById(id); const ec = elemCount(S, x);
@@ -1087,6 +1240,7 @@ function playerInfo(id){
     <div class="kv"><span class="muted">Мора</span><span class="gd">${x.mora}</span><span class="muted">Состояние</span><span>${netWorth(S,x)}</span><span class="muted">Молитв</span><span>${x.pulls}, из них 5★: ${x.got5}</span><span class="muted">Гарантия 5★</span><span>через ${Math.max(1,6-x.pity)} молитв</span></div>
     <h3>Стихии</h3><div style="font-size:13.5px">${Object.keys(ELEM).map(e=>`<div><span class="el" style="background:${ELEM[e].c}"></span>${e}: ${ec[e]||0}${resLevel(S,x,e)?` — <span class="good">${RESONANCE[e][resLevel(S,x,e)-1]}</span>`:''}</div>`).join('')}</div>
     <p class="muted" style="font-size:12px">Резонанс включается, когда у игрока 3 персонажа одной стихии, а с 5 персонажами он усиливается.</p>
+    <h3>Персонажи (${charsOf(S,id).length})</h3>${charsOf(S,id).length?`<div class="pgrid">${charsOf(S,id).map(c=>`<div>${portrait(c.id,{dup:c.n-1})}<div class="muted" style="font-size:11px;margin-top:3px;line-height:1.25">${c.cells.map(i=>esc(CELLS[i].n)).join(', ')}${c.mort?' · <span class="bad">залог</span>':''}</div></div>`).join('')}</div>`:'<div class="muted">пока никого</div>'}
     <h3>Что куплено (${cells.length})</h3>${cells.length?`<div class="pcells">${cells.map(o=>roadCard(o.i)).join('')}</div>`:'<div class="muted">пока ничего</div>'}`);
 }
 function gameMenu(){
@@ -1166,6 +1320,7 @@ function resPanel(){
     <h3 style="margin:12px 0 4px">Реакции</h3><div class="muted" style="font-size:12px;margin-bottom:6px">Две стихии на одном баннере. Срабатывают, когда гость платит ренту.</div>
     ${REACTIONS.map(([a,b,n,m,t])=>`<div class="rrow"><span class="rdots"><i style="background:${ELEM[a].c}"></i>${b==='*'?'<i class="any"></i>':`<i style="background:${ELEM[b].c}"></i>`}</span><span class="rtx"><b>${n}</b> <span class="gd">×${m}</span><br><span class="muted">${t}</span></span></div>`).join('')}</details>`;
 }
+function pcharRow(S, x){ const cs = charsOf(S, x.id); if (!cs.length) return ''; return `<span class="pch">${cs.slice(0,10).map(c=>{ const ch = S.roster[c.id]; return `<span class="xmi" title="${esc(ch.n)}${c.n>1?' C'+(c.n-1):''}" style="--mc:${ch.r===5?'#f6d98a':'#b48cff'}">${ART[c.id]?`<img src="${ART[c.id]}" alt="">`:`<em style="background:${ELEM[ch.e]?ELEM[ch.e].c:'#999'}">${esc(ch.n[0])}</em>`}${c.n>1?`<b>${c.n-1}</b>`:''}</span>`; }).join('')}${cs.length>10?`<span class="muted" style="font-size:11px;align-self:center">+${cs.length-10}</span>`:''}</span>`; }
 function ownChips(x){ const S = G_S; const own = S.cells.map((c,i)=>i).filter(i=>hasStake(S,i,x.id));
   if (!own.length) return ''; return `<span class="ochips">${own.map(i=>{ const d = CELLS[i]; const c = d.type==='banner'?REGIONS[d.reg].c:d.type==='tp'?'#7aa0ff':'#c0c0d8'; const n = isB(i) ? stakeOf(S,i,x.id).length : ''; return `<i title="${esc(d.n)}" style="background:${c}${isMort(S,i,x.id)?';opacity:.35':''}">${n}</i>`; }).join('')}</span>`; }
 function cellRich(i){
@@ -1193,10 +1348,19 @@ function roadFocus(pos, key){
   roadScroll = r.scrollLeft; r.onscroll = ()=>{ roadScroll = r.scrollLeft; };
 }
 /* ---------- эффекты: кубики, молитвы, рента, карточки ---------- */
+const PIPS = {1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
+const CUBE_ROT = {0:[-20,25],1:[0,0],2:[90,0],3:[0,-90],4:[0,90],5:[-90,0],6:[0,180]};
+function cubeHTML(v, size, k){ v = v||0; const [x,y] = CUBE_ROT[v];
+  const face = (n,cls)=>`<div class="cf ${cls}">${Array.from({length:9},(_,j)=>`<i class="${PIPS[n].includes(j+1)?'on':''}"></i>`).join('')}</div>`;
+  return `<div class="cube3 ${size}" data-d="${k}"><div class="cube ${v?'':'idle'}" style="--fx:${x}deg;--fy:${y}deg">${face(1,'c1')}${face(6,'c6')}${face(3,'c3')}${face(4,'c4')}${face(5,'c5')}${face(2,'c2')}</div></div>`; }
 function effects(){
   const S = G_S;
-  if ((S.rollSeq||0) !== SEEN.roll){ SEEN.roll = S.rollSeq||0; $$('[data-d]').forEach(el=>{ el.classList.remove('roll'); void el.offsetWidth; el.classList.add('roll'); }); }
-  if (S.lastPull && S.lastPull.seq !== SEEN.pull){ const first = !SEEN.pull; SEEN.pull = S.lastPull.seq; if (!first) showPull(S.lastPull); }
+  if ((S.rollSeq||0) !== SEEN.roll){ const first = !SEEN.roll; SEEN.roll = S.rollSeq||0; if (!first) $$('[data-d] .cube').forEach(el=>{ el.classList.remove('roll'); void el.offsetWidth; el.style.setProperty('--sx', (720+Math.floor(Math.random()*3)*360)+'deg'); el.style.setProperty('--sy', (540+Math.floor(Math.random()*3)*360)+'deg'); el.classList.add('roll'); }); }
+  animTokens();
+  if (S.lastPull && S.lastPull.seq !== SEEN.pull){ const first = !SEEN.pull; SEEN.pull = S.lastPull.seq; if (!first){ if (isMe(S.lastPull.who)) showPull(S.lastPull); else feedPull(S.lastPull); } }
+  if (S.lastTrade && S.lastTrade.seq !== SEEN.trade){ const first = !SEEN.trade; SEEN.trade = S.lastTrade.seq; if (!first) feedTrade(S.lastTrade); }
+  if (S.card && S.card.seq !== SEEN.card){ const first = !SEEN.card; SEEN.card = S.card.seq; if (!first){ if (isMe(S.card.who)) showCard(S.card); else feedCard(S.card); } }
+  if (S.trade && S.trade.seq !== SEEN.offer){ SEEN.offer = S.trade.seq; if (isMe(S.trade.to) && (NET.role!=='local' || !playerById(S.trade.to).bot)) tradeIncoming(); }
   if (S.lastRent && S.lastRent.seq !== SEEN.rent){ const first = !SEEN.rent; SEEN.rent = S.lastRent.seq; if (!first){ const a = playerById(S.lastRent.from), b = playerById(S.lastRent.to); floatText(`${a.name} → ${b.name}: ${S.lastRent.amt}`); } }
   if (S.lastReact && S.lastReact.seq !== SEEN.react){ const first = !SEEN.react; SEEN.react = S.lastReact.seq; if (!first) showReact(S.lastReact); }
   if (S.emote && S.emote.seq !== SEEN.emote){ const first = !SEEN.emote; SEEN.emote = S.emote.seq; if (!first){ const x = playerById(S.emote.pid); const e = document.createElement('div'); e.className = 'emo'; e.innerHTML = `<b style="color:${x.color}">${esc(x.name)}:</b> ${esc(S.emote.e)}`; document.body.appendChild(e); setTimeout(()=>e.remove(), 2300); } }
@@ -1210,6 +1374,47 @@ function showReact(r){
   if (host===document.body){ o.style.position = 'fixed'; o.style.top = '38%'; o.style.zIndex = 240; } host.appendChild(o); setTimeout(()=>o.remove(), 2600);
   const cell = document.querySelector(`.board [data-cell="${r.cell}"]`); if (cell){ cell.classList.add('zap'); }
 }
+/* «я» — этот игрок на этом устройстве (в локальной игре — любой живой человек) */
+function isMe(pid){ const x = playerById(pid); if (!x) return false; if (NET.role==='local') return !x.bot; return pid===NET.myPid; }
+function feedBox(){ let f = document.getElementById('feed'); if (!f){ f = document.createElement('div'); f.id = 'feed'; document.body.appendChild(f); } return f; }
+function feed(html, ms){ const f = feedBox(); const e = document.createElement('div'); e.className = 'fi'; e.innerHTML = html; f.appendChild(e); while (f.children.length>5) f.firstChild.remove(); setTimeout(()=>{ e.classList.add('out'); setTimeout(()=>e.remove(), 400); }, ms||7000); }
+function feedPull(lp){ const ch = G_S.roster[lp.char], x = playerById(lp.who); if (!ch || !x) return;
+  const dup = G_S.cells.reduce((n,c)=>n + c.chars.filter(y=>y.id===lp.char && y.o===lp.who).length, 0) - 1;
+  feed(`<span class="fav" style="--mc:${ch.r===5?'#f6d98a':'#b48cff'}">${ART[lp.char]?`<img src="${ART[lp.char]}" alt="">`:`<em style="background:${ELEM[ch.e]?ELEM[ch.e].c:'#999'}">${esc(ch.n[0])}</em>`}</span><span><b style="color:${x.color}">${esc(x.name)}</b> выбил${ch.r===5?' <span class="gd">★5</span>':' ★4'} <b>${esc(ch.n)}</b>${dup>0?` <span class="gd">C${dup}</span>`:''}<br><span class="muted">${esc(CELLS[lp.cell].n)}</span></span>`, ch.r===5 ? 9000 : 7000); }
+function feedTrade(t){ const a = playerById(t.from), b = playerById(t.to); feed(`<span class="fico">⇄</span><span><b style="color:${a.color}">${esc(a.name)}</b> и <b style="color:${b.color}">${esc(b.name)}</b> обменялись<br><span class="muted">${esc(tradeDesc(G_S,t.give))} ↔ ${esc(tradeDesc(G_S,t.get))}</span></span>`, 9000); }
+function feedCard(c){ const x = playerById(c.who); if (!x) return; feed(`<span class="fico">${c.deck==='chance'?'✦':'✉'}</span><span><b style="color:${x.color}">${esc(x.name)}</b> — ${c.deck==='chance'?'Сокровища Тейвата':'Поручения Гильдии'}<br><span class="muted">${esc(c.t)}</span></span>`); }
+function showCard(c){
+  $$('.tcard').forEach(x=>x.remove());
+  const o = document.createElement('div'); o.className = 'tcard'; const chance = c.deck==='chance';
+  o.innerHTML = `<div class="tc ${chance?'ch':'qu'}"><div class="tcb"><div class="tci">${chance?'✦':'✉'}</div><div class="tcn">${chance?'Сокровища Тейвата':'Поручения Гильдии'}</div><div class="tch">нажми, чтобы открыть</div></div><div class="tcf"><div class="tcn">${chance?'Сокровища Тейвата':'Поручения Гильдии'}</div><div class="tct">${esc(c.t)}</div><div class="tch">нажми, чтобы закрыть</div></div></div>`;
+  document.body.appendChild(o); const card = o.querySelector('.tc'); let open = false;
+  const close = ()=>{ o.classList.add('out'); setTimeout(()=>o.remove(), 300); };
+  o.onclick = ()=>{ if (!open){ open = true; card.classList.add('open'); clearTimeout(o._t); o._t = setTimeout(close, 6000); } else close(); };
+  o._t = setTimeout(()=>{ if (!open){ open = true; card.classList.add('open'); o._t = setTimeout(close, 5000); } }, 2500);
+}
+/* ---------- плавное движение фишек ---------- */
+let PREV_POS = {}, MOVING = {};
+function cellCenter(i){ const el = document.querySelector(`#board [data-cell="${i}"]`); if (!el) return null; const r = el.getBoundingClientRect(); if (!r.width) return null; return {x:r.left+r.width/2, y:r.top+r.height*0.55}; }
+function animTokens(){
+  const S = G_S; const board = $('#board'); const vis = board && board.getBoundingClientRect().width > 0;
+  S.players.forEach((x,k)=>{
+    const from = PREV_POS[x.id], to = x.pos; PREV_POS[x.id] = to;
+    if (from==null || from===to || x.bankrupt || !vis) return;
+    const fwd = (to-from+40)%40, back = (from-to+40)%40;
+    let path; if (fwd>0 && fwd<=12) path = Array.from({length:fwd},(_,j)=>(from+j+1)%40); else if (back<=3) path = Array.from({length:back},(_,j)=>(from-j-1+40)%40); else path = [to];
+    const start = cellCenter(from); if (!start) return;
+    $$(`.mtok[data-p="${x.id}"]`).forEach(e=>e.remove());
+    const t = document.createElement('div'); t.className = 'mtok'; t.dataset.p = x.id; t.style.background = x.color; t.style.left = (start.x + k*6 - 9)+'px'; t.style.top = (start.y - 9)+'px'; document.body.appendChild(t);
+    MOVING[x.id] = true; hideMoving();
+    const step = path.length>1 ? 170 : 420; let j = 0;
+    const next = ()=>{ if (j>=path.length){ setTimeout(()=>{ t.remove(); delete MOVING[x.id]; hideMoving(); }, 120); return; }
+      const c = cellCenter(path[j]); j++; if (!c){ next(); return; }
+      t.style.transition = `left ${step}ms ease-in-out, top ${step}ms ease-in-out`; t.style.left = (c.x + k*6 - 9)+'px'; t.style.top = (c.y - 9)+'px';
+      t.classList.remove('hop'); void t.offsetWidth; t.classList.add('hop'); setTimeout(next, step); };
+    setTimeout(next, 60);
+  });
+}
+function hideMoving(){ $$('.cell .tk i[data-p]').forEach(e=>{ e.style.visibility = MOVING[e.dataset.p] ? 'hidden' : ''; }); }
 function floatText(t){ const e = document.createElement('div'); e.className = 'float'; e.textContent = t; document.body.appendChild(e); setTimeout(()=>e.remove(), 1900); }
 function showPull(lp){
   const ch = G_S.roster[lp.char]; if (!ch) return; const who = playerById(lp.who);
