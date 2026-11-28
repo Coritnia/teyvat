@@ -125,6 +125,22 @@ input,select{font:inherit;color:var(--ink);background:#0c1333;border:1px solid v
 .tabs button{white-space:nowrap;min-height:34px;padding:6px 10px;font-size:13px}
 .tabs button.on{background:var(--gold);color:#2a1c04}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px}
+.cfocus{display:none}
+@media (min-width:1000px){
+#app.g{max-width:1800px;padding:12px 20px 30px}
+.gw{display:grid;grid-template-columns:minmax(0,min(calc(100vh - 28px),62vw)) minmax(380px,1fr);gap:18px;align-items:start}
+.gb{grid-column:1;grid-row:1;position:sticky;top:12px}
+.gb h3{display:none}
+.gs{grid-column:2;grid-row:1;min-width:0}
+.gs .log{max-height:34vh}
+.status{top:12px}
+.board .logo{font-size:clamp(28px,3vw,44px)}
+.board .ctext{font-size:clamp(14px,1.2vw,18px)}
+.board .cardbox{font-size:clamp(13px,1vw,16px)}
+.cfocus{display:block;margin-top:14px}
+.cfocus .rc{width:clamp(150px,13vw,210px);min-height:clamp(200px,17vw,270px)}
+.cfocus .rc .rn{font-size:clamp(16px,1.3vw,20px)}
+}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -604,7 +620,7 @@ let G_S = null, USE_BC = false, SEEN = {pull:0, card:0, rent:0, roll:0, emote:0}
 const $ = s=>document.querySelector(s), $$ = s=>[...document.querySelectorAll(s)];
 const esc = s=>String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(()=>el.classList.remove('on'), 2400); }
-function mount(h){ $('#app').innerHTML = h; window.scrollTo(0,0); }
+function mount(h){ $('#app').className = ''; $('#app').innerHTML = h; window.scrollTo(0,0); }
 function modal(h){ closeModal(); const o = document.createElement('div'); o.className = 'ov'; o.innerHTML = `<div class="sheet">${h}<div class="row" style="margin-top:14px"><button class="grow" id="mClose">Закрыть</button></div></div>`; document.body.appendChild(o); o.onclick = e=>{ if (e.target===o) closeModal(); }; o.querySelector('#mClose').onclick = closeModal; return o; }
 function closeModal(){ $$('.ov').forEach(x=>x.remove()); }
 function myToken(){ let t = localStorage.getItem('aniverse_token'); if (!t){ t = Math.random().toString(36).slice(2)+Date.now().toString(36); localStorage.setItem('aniverse_token', t); } return t; }
@@ -732,18 +748,19 @@ function game(){
   const dice = `<div class="dice"><div class="die" id="d0">${S.dice[0]||'–'}</div><div class="die" id="d1">${S.dice[1]||'–'}</div></div>`;
   const card = S.card && S.card.seq >= S.seq-3 ? `<div class="cardbox">${esc(S.card.t)}</div>` : '';
   const turnText = S.phase==='over' ? `Победитель: <b class="gd">${esc(playerById(S.winner).name)}</b>` : `Ход: <b style="color:${p.color}">${esc(p.name)}</b> · круг ${S.round}${S.maxRounds?'/'+S.maxRounds:''}`;
-  mount(`<div class="status"><div class="die" id="d0">${S.dice[0]||'–'}</div><div class="die" id="d1">${S.dice[1]||'–'}</div><div class="stx">${turnText}${S.card && S.card.seq >= S.seq-3 ? `<small>${esc(S.card.t)}</small>`:''}</div></div>
+  mount(`<div class="gw"><div class="gs"><div class="status"><div class="die" id="d0">${S.dice[0]||'–'}</div><div class="die" id="d1">${S.dice[1]||'–'}</div><div class="stx">${turnText}${S.card && S.card.seq >= S.seq-3 ? `<small>${esc(S.card.t)}</small>`:''}</div></div>
     <div class="road" id="road">${CELLS.map((d,i)=>roadCard(i)).join('')}</div>
     <div class="panel" id="acts" style="margin-top:4px">${actionsHTML()}</div>
-    <h3 style="margin:14px 0 6px">Карта поля</h3>
-    <div class="board">${cells}<div class="center"><div class="logo">Aniverse</div><div class="ctext">${turnText}</div>${card}</div></div>
     <div class="panel"><div class="plist">${S.players.map(x=>{ const ec = elemCount(S,x); const res = Object.keys(ec).filter(e=>ec[e]>=3);
       return `<div class="pl ${x===p&&S.phase==='play'?'turn':''} ${x.bankrupt?'out':''}" data-pl="${x.id}"><span class="dot" style="background:${x.color}"></span><span class="grow">${esc(x.name)}${x.id===NET.myPid&&NET.role!=='local'?' <span class="muted">(ты)</span>':''}${x.bot?' <span class="chip">бот</span>':''}${x.away?' <span class="chip">не в сети</span>':''}${x.jail?' <span class="chip">Меропид</span>':''}<br><span class="muted" style="font-size:12px">${res.map(e=>`<span class="el" style="background:${ELEM[e].c}"></span>${e}`).join(' ')||'резонанса нет'}</span></span><span style="text-align:right"><b class="gd">${x.mora}</b><br><span class="muted" style="font-size:11.5px">всего ${netWorth(S,x)}</span></span></div>`; }).join('')}</div></div>
     ${NET.role!=='local'?`<div class="emotes">${['Удачи!','Ха-ха','Ну нет…','Красиво!','GG'].map(e=>`<button class="sm ghost" data-emo="${e}">${e}</button>`).join('')}</div>`:''}
     <div class="panel"><h3 style="margin:0 0 6px">Летопись</h3><div class="log">${S.log.slice().reverse().slice(0,40).map(l=>`<div>${esc(l)}</div>`).join('')}</div></div>
-    <div class="row"><button class="ghost grow" id="menuBtn">Меню</button></div>`);
+    <div class="row"><button class="ghost grow" id="menuBtn">Меню</button></div></div>
+    <div class="gb"><h3 style="margin:14px 0 6px">Карта поля</h3>
+    <div class="board" id="board">${cells}<div class="center"><div class="logo">Aniverse</div><div class="ctext">${turnText}</div>${card}<div class="cfocus">${roadCard(p.pos)}</div></div></div></div></div>`);
+  $('#app').classList.add('g'); fitBoard();
   $$('.board [data-cell]').forEach(el=>el.onclick=()=>{ scrollRoad(+el.dataset.cell, true); document.getElementById('road').scrollIntoView({behavior:'smooth', block:'center'}); });
-  $$('.road [data-rc]').forEach(el=>el.onclick=()=>cellInfo(+el.dataset.rc));
+  $$('.road [data-rc], .cfocus [data-rc]').forEach(el=>el.onclick=()=>cellInfo(+el.dataset.rc));
   $$('[data-pl]').forEach(el=>el.onclick=()=>playerInfo(el.dataset.pl));
   $$('[data-emo]').forEach(b=>b.onclick=()=>sendEmote(b.dataset.emo));
   bindActions();
@@ -848,7 +865,9 @@ function roadCard(i){
 }
 let roadKey = null, roadScroll = 0;
 function scrollRoad(i, smooth){ const r = $('#road'); if (!r) return; const el = r.querySelector(`[data-rc="${i}"]`); if (!el) return;
-  const target = el.offsetLeft - (r.clientWidth - el.offsetWidth)/2; if (smooth) r.scrollTo({left:target, behavior:'smooth'}); else r.scrollLeft = target; }
+  const target = r.scrollLeft + el.getBoundingClientRect().left - r.getBoundingClientRect().left - (r.clientWidth - el.offsetWidth)/2; if (smooth) r.scrollTo({left:target, behavior:'smooth'}); else r.scrollLeft = target; }
+function fitBoard(){ const b = $('#board'); if (b) b.style.setProperty('--z', Math.max(1, b.clientWidth/330).toFixed(2)); }
+window.addEventListener('resize', fitBoard);
 function roadFocus(pos, key){
   const r = $('#road'); if (!r) return;
   if (key===roadKey) r.scrollLeft = roadScroll; else { scrollRoad(pos, false); roadKey = key; }
