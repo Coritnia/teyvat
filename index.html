@@ -141,6 +141,112 @@ input,select{font:inherit;color:var(--ink);background:#0c1333;border:1px solid v
 .cfocus .rc{width:clamp(150px,13vw,210px);min-height:clamp(200px,17vw,270px)}
 .cfocus .rc .rn{font-size:clamp(16px,1.3vw,20px)}
 }
+
+/* молитва в стиле «падающей звезды» */
+.wish{position:fixed;inset:0;z-index:250;overflow:hidden;cursor:pointer;animation:fadein .25s}
+.wish.out{opacity:0;transition:opacity .25s}
+.wsky{position:absolute;inset:0;background:
+ radial-gradient(1.5px 1.5px at 12% 22%,#fff,transparent),radial-gradient(1px 1px at 28% 68%,#cfd8ff,transparent),radial-gradient(1.5px 1.5px at 44% 14%,#fff,transparent),
+ radial-gradient(1px 1px at 63% 38%,#fff,transparent),radial-gradient(1.5px 1.5px at 78% 76%,#dfe6ff,transparent),radial-gradient(1px 1px at 88% 18%,#fff,transparent),
+ radial-gradient(1px 1px at 8% 84%,#fff,transparent),radial-gradient(1.5px 1.5px at 55% 88%,#fff,transparent),radial-gradient(1px 1px at 93% 52%,#fff,transparent),
+ radial-gradient(120% 90% at 50% 110%,#1f2c6e,#070a1e 60%)}
+.wmet{position:absolute;inset:0;pointer-events:none}
+.wmet i{position:absolute;left:0;top:0;width:min(46vw,560px);height:5px;border-radius:5px;transform-origin:100% 50%;
+ background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--wc) 60%,transparent) 55%,#fff);
+ box-shadow:0 0 14px 3px var(--wc),0 0 46px 10px color-mix(in srgb,var(--wc) 55%,transparent);opacity:0;
+ animation:met 1.35s cubic-bezier(.35,.1,.75,.95) .15s forwards}
+.wmet i::after{content:"";position:absolute;right:-14px;top:50%;width:28px;height:28px;margin-top:-14px;border-radius:50%;background:radial-gradient(circle,#fff 20%,var(--wc) 50%,transparent 72%);animation:head 1.35s .15s forwards}
+.w5 .wmet i{height:7px}
+.wmet.m2 i{width:min(24vw,280px);height:3px;animation-delay:.35s;animation-duration:1.15s}
+.wmet.m2 i::after{animation-delay:.35s;animation-duration:1.15s;width:16px;height:16px;margin-top:-8px;right:-8px}
+.w4 .wmet.m2{display:none}
+@keyframes met{0%{opacity:0;transform:translate(-55vw,-18vh) rotate(24deg)}12%{opacity:1}92%{opacity:1}100%{opacity:0;transform:translate(calc(50vw - 100%),48vh) rotate(24deg)}}
+@keyframes head{0%{transform:scale(.6)}85%{transform:scale(1.4)}100%{transform:scale(3)}}
+.wflash{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 52%,#fff 0,color-mix(in srgb,var(--wc) 80%,#fff) 18%,color-mix(in srgb,var(--wc) 35%,transparent) 45%,transparent 75%);animation:flash .9s 1.35s forwards}
+@keyframes flash{0%{opacity:0}22%{opacity:1}100%{opacity:0}}
+.wrays{position:absolute;left:50%;top:50%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;opacity:0;
+ background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--wc) 22%,transparent) 0 6deg,transparent 6deg 18deg);
+ -webkit-mask:radial-gradient(circle,#000 4%,transparent 30%);mask:radial-gradient(circle,#000 4%,transparent 30%);
+ animation:raysin .8s 1.5s forwards,spin 40s linear 1.5s infinite}
+.w4 .wrays{background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--wc) 14%,transparent) 0 5deg,transparent 5deg 20deg)}
+@keyframes raysin{to{opacity:1}}
+.wart{position:absolute;inset:0;display:grid;place-items:center;opacity:0;animation:artin 1.1s 1.5s cubic-bezier(.2,.8,.2,1) forwards}
+.wart img{max-height:84vh;max-width:78vw;object-fit:contain;filter:drop-shadow(0 0 36px color-mix(in srgb,var(--wc) 70%,transparent))}
+.wemb{width:min(46vh,70vw);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+ background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--ec) 55%,#fff),var(--ec) 45%,color-mix(in srgb,var(--ec) 40%,#000));
+ box-shadow:0 0 0 4px var(--wc),0 0 60px 6px color-mix(in srgb,var(--wc) 60%,transparent),inset 0 -20px 40px rgba(0,0,0,.35)}
+.wemb span{font-family:var(--serif);font-size:min(22vh,34vw);color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.5)}
+@keyframes artin{0%{opacity:0;transform:translateX(9vw) scale(1.06);filter:brightness(7) saturate(0)}35%{opacity:1}100%{opacity:1;transform:none;filter:none}}
+.winfo{position:absolute;left:7vw;bottom:13vh;display:flex;gap:16px;align-items:center;opacity:0;animation:infoin .6s 1.95s forwards}
+@keyframes infoin{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
+.wel{width:58px;height:58px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;background:var(--ec);box-shadow:0 0 0 2px rgba(255,255,255,.8),0 0 22px var(--ec);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.wnm{font-family:var(--serif);font-size:clamp(28px,4vw,52px);line-height:1.05;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.7),0 0 26px color-mix(in srgb,var(--wc) 50%,transparent)}
+.wst b{display:inline-block;color:var(--wc);font-size:clamp(20px,2.4vw,30px);opacity:0;text-shadow:0 0 12px var(--wc);animation:starpop .35s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes starpop{from{opacity:0;transform:scale(2.4)}to{opacity:1;transform:none}}
+.wsub{color:var(--dim);font-size:14px;margin-top:4px}
+.wskip{position:absolute;left:0;right:0;bottom:4vh;text-align:center;color:rgba(255,255,255,.45);font-size:12.5px;opacity:0;animation:raysin .5s 2.6s forwards}
+@media (max-width:600px){.winfo{left:5vw;bottom:9vh}.wel{width:44px;height:44px;font-size:10px}}
+
+/* крупные клетки поля на компьютере */
+.cell .cx{display:none}
+.ochips{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+.ochips i{min-width:16px;height:14px;border-radius:4px;font-style:normal;font-size:9.5px;line-height:14px;text-align:center;color:#10142b;font-weight:700;padding:0 2px}
+.pcells{display:flex;flex-wrap:wrap;gap:8px}
+.dsk{display:none}
+@media (min-width:1000px){
+#app.g{max-width:none;padding:10px 12px;height:100vh;overflow:hidden}
+.gw{display:grid;grid-template-columns:minmax(0,1fr) clamp(540px,36vw,720px);gap:14px;height:calc(100vh - 20px)}
+.gb{grid-column:1;grid-row:1;height:100%;min-height:0}
+.gb h3{display:none}
+.gb .board{height:100%;width:100%;aspect-ratio:auto;grid-template-columns:1.55fr repeat(9,1fr) 1.55fr;grid-template-rows:1.45fr repeat(9,1fr) 1.45fr;gap:5px;padding:6px;border-radius:16px;
+ background:radial-gradient(90% 80% at 50% 45%,#16205a,#080d2a);box-shadow:inset 0 0 40px rgba(0,0,0,.6)}
+.gs{grid-column:2;grid-row:1;display:flex;flex-direction:column;min-height:0;height:100%}
+.gs .road{display:none}
+.dsk{display:block}
+.gcols{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gc1{overflow:auto;min-height:0;padding-right:2px}
+.gc1 .panel:first-child{margin-top:0!important}
+.gc2{min-height:0;display:flex}
+.gc2 .panel{flex:1;display:flex;flex-direction:column;margin:0;min-height:0}
+.gc2 .log{max-height:none;flex:1;min-height:0;font-size:13px}
+.gc2 .log div{padding:3px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.status{position:static;margin-bottom:12px}
+.status .die{width:48px;font-size:24px}
+.status .stx{font-size:16px}
+.gb .cell{border-radius:9px;padding:0;overflow:hidden;cursor:pointer;
+ background:linear-gradient(165deg,#25336f,#17204c 60%,#121a40);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 0 rgba(0,0,0,.25),0 3px 0 #060a1f,0 6px 12px rgba(0,0,0,.45);
+ transition:transform .15s,box-shadow .15s}
+.gb .cell:hover{transform:translateY(-2px);z-index:5}
+.gb .cell > .cb,.gb .cell > .cc,.gb .cell > .cn{display:none}
+.gb .cell.side-b,.gb .cell.side-t,.gb .cell.side-l,.gb .cell.side-r{padding:0}
+.gb .cell .cx{display:flex;flex-direction:column;height:100%;min-height:0}
+.gb .cell.own{background:linear-gradient(165deg,color-mix(in srgb,var(--oc) 30%,#25336f),#17204c 70%);box-shadow:inset 0 0 0 2px var(--oc),inset 0 1px 0 rgba(255,255,255,.14),0 3px 0 #060a1f,0 6px 12px rgba(0,0,0,.45)}
+.gb .cell.mort{background:repeating-linear-gradient(45deg,#1a2350 0 6px,#121a3e 6px 12px)}
+.gb .cell.hl{outline:none;transform:translateY(-4px) scale(1.06);z-index:6;box-shadow:0 0 0 2px var(--gold2),0 0 22px rgba(255,227,163,.5),0 10px 18px rgba(0,0,0,.6)}
+.xh{flex:none;background:var(--rc);color:#10142b;font-weight:700;font-size:calc(var(--u)*1.02);line-height:1.5;padding:0 calc(var(--u)*.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:inset 0 -1px 0 rgba(0,0,0,.25)}
+.cell[style*="--rc:transparent"] .xh{background:#33427f;color:var(--gold2)}
+.xn{font-family:var(--serif);font-size:calc(var(--u)*1.36);line-height:1.12;color:#f2f4ff;padding:calc(var(--u)*.35) calc(var(--u)*.6) 0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.xm{display:flex;gap:2px;padding:calc(var(--u)*.3) calc(var(--u)*.6) 0;flex-wrap:nowrap;overflow:hidden}
+.xmi{width:calc(var(--u)*2.1);height:calc(var(--u)*2.1);flex:none;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1.5px var(--mc)}
+.xmi img{width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+.xmi em{display:grid;place-items:center;width:100%;height:100%;font-style:normal;font-family:var(--serif);font-size:calc(var(--u)*1.2);color:#fff}
+.xmore{font-size:calc(var(--u)*1.05);color:var(--dim);align-self:center;margin-left:2px}
+.xf{margin-top:auto;display:flex;align-items:center;gap:calc(var(--u)*.4);padding:0 calc(var(--u)*.6) calc(var(--u)*.45);min-width:0}
+.xo{width:calc(var(--u)*1.2);height:calc(var(--u)*1.2);border-radius:50%;flex:none;box-shadow:0 0 0 1.5px #fff}
+.xv{font-size:calc(var(--u)*1.12);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.xv b{color:var(--gold2);font-size:calc(var(--u)*1.3)}
+.xv.mut{color:var(--dim)}.xv.mut b{color:#dfe4ff}
+.xv.bad{color:var(--bad);font-weight:700;font-size:calc(var(--u)*1.4)}
+.gb .cell.corner{background:linear-gradient(160deg,#34458e,#1d2861);text-align:center}
+.cxc{justify-content:center;align-items:center;padding:calc(var(--u)*.5)}
+.cxc .xn{font-size:calc(var(--u)*1.6);color:var(--gold2);-webkit-line-clamp:3;padding:0}
+.cxc .xs{font-size:calc(var(--u)*1.0);color:var(--dim);margin-top:calc(var(--u)*.4);line-height:1.2}
+.gb .cell .tk{left:auto;right:calc(var(--u)*.4);top:calc(var(--u)*2);bottom:auto;gap:2px;max-width:60%;justify-content:flex-end}
+.gb .cell.corner .tk{top:auto;bottom:calc(var(--u)*.5)}
+.gb .cell .tk i{width:calc(var(--u)*2);height:calc(var(--u)*2);border:2px solid #fff;background-image:radial-gradient(circle at 35% 30%,rgba(255,255,255,.75),transparent 45%)!important;box-shadow:0 2px 4px rgba(0,0,0,.7)}
+.board .center{gap:2px}
+}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -743,23 +849,23 @@ function game(){
     const rc = d.type==='banner' ? REGIONS[d.reg].c : d.type==='tp' ? '#7aa0ff' : d.type==='util' ? '#c0c0d8' : 'transparent';
     const corner = side==='corner';
     return `<div class="cell ${corner?'corner':'side-'+side} ${own?'own':''} ${st.mort?'mort':''} ${p.pos===i&&S.phase==='play'?'hl':''}" style="grid-row:${r};grid-column:${c};--rc:${rc};${own?'--oc:'+own.color:''}" data-cell="${i}">
-      ${!corner && rc!=='transparent'?'<i class="cb"></i>':''}${st.chars.length?`<span class="cc">${st.chars.length}</span>`:''}<span class="cn">${esc(corner?d.n:shortName(d.n))}</span><span class="tk">${tokens}</span></div>`;
+      ${!corner && rc!=='transparent'?'<i class="cb"></i>':''}${st.chars.length?`<span class="cc">${st.chars.length}</span>`:''}<span class="cn">${esc(corner?d.n:shortName(d.n))}</span><span class="tk">${tokens}</span>${cellRich(i)}</div>`;
   }).join('');
   const dice = `<div class="dice"><div class="die" id="d0">${S.dice[0]||'–'}</div><div class="die" id="d1">${S.dice[1]||'–'}</div></div>`;
   const card = S.card && S.card.seq >= S.seq-3 ? `<div class="cardbox">${esc(S.card.t)}</div>` : '';
   const turnText = S.phase==='over' ? `Победитель: <b class="gd">${esc(playerById(S.winner).name)}</b>` : `Ход: <b style="color:${p.color}">${esc(p.name)}</b> · круг ${S.round}${S.maxRounds?'/'+S.maxRounds:''}`;
   mount(`<div class="gw"><div class="gs"><div class="status"><div class="die" id="d0">${S.dice[0]||'–'}</div><div class="die" id="d1">${S.dice[1]||'–'}</div><div class="stx">${turnText}${S.card && S.card.seq >= S.seq-3 ? `<small>${esc(S.card.t)}</small>`:''}</div></div>
     <div class="road" id="road">${CELLS.map((d,i)=>roadCard(i)).join('')}</div>
-    <div class="panel" id="acts" style="margin-top:4px">${actionsHTML()}</div>
-    <div class="panel"><div class="plist">${S.players.map(x=>{ const ec = elemCount(S,x); const res = Object.keys(ec).filter(e=>ec[e]>=3);
-      return `<div class="pl ${x===p&&S.phase==='play'?'turn':''} ${x.bankrupt?'out':''}" data-pl="${x.id}"><span class="dot" style="background:${x.color}"></span><span class="grow">${esc(x.name)}${x.id===NET.myPid&&NET.role!=='local'?' <span class="muted">(ты)</span>':''}${x.bot?' <span class="chip">бот</span>':''}${x.away?' <span class="chip">не в сети</span>':''}${x.jail?' <span class="chip">Меропид</span>':''}<br><span class="muted" style="font-size:12px">${res.map(e=>`<span class="el" style="background:${ELEM[e].c}"></span>${e}`).join(' ')||'резонанса нет'}</span></span><span style="text-align:right"><b class="gd">${x.mora}</b><br><span class="muted" style="font-size:11.5px">всего ${netWorth(S,x)}</span></span></div>`; }).join('')}</div></div>
+    <div class="gcols"><div class="gc1"><div class="panel" id="acts" style="margin-top:4px">${actionsHTML()}</div>
+    <div class="panel"><h3 class="dsk" style="margin:0 0 8px">Игроки</h3><div class="plist">${S.players.map(x=>{ const ec = elemCount(S,x); const res = Object.keys(ec).filter(e=>ec[e]>=3);
+      return `<div class="pl ${x===p&&S.phase==='play'?'turn':''} ${x.bankrupt?'out':''}" data-pl="${x.id}"><span class="dot" style="background:${x.color}"></span><span class="grow">${esc(x.name)}${x.id===NET.myPid&&NET.role!=='local'?' <span class="muted">(ты)</span>':''}${x.bot?' <span class="chip">бот</span>':''}${x.away?' <span class="chip">не в сети</span>':''}${x.jail?' <span class="chip">Меропид</span>':''}<br><span class="muted" style="font-size:12px">${res.map(e=>`<span class="el" style="background:${ELEM[e].c}"></span>${e}`).join(' ')||'резонанса нет'}</span>${ownChips(x)}</span><span style="text-align:right"><b class="gd">${x.mora}</b><br><span class="muted" style="font-size:11.5px">всего ${netWorth(S,x)}</span></span></div>`; }).join('')}</div></div>
     ${NET.role!=='local'?`<div class="emotes">${['Удачи!','Ха-ха','Ну нет…','Красиво!','GG'].map(e=>`<button class="sm ghost" data-emo="${e}">${e}</button>`).join('')}</div>`:''}
-    <div class="panel"><h3 style="margin:0 0 6px">Летопись</h3><div class="log">${S.log.slice().reverse().slice(0,40).map(l=>`<div>${esc(l)}</div>`).join('')}</div></div>
     <div class="row"><button class="ghost grow" id="menuBtn">Меню</button></div></div>
+    <div class="gc2"><div class="panel"><h3 style="margin:0 0 6px">Летопись</h3><div class="log">${S.log.slice().reverse().slice(0,80).map(l=>`<div>${esc(l)}</div>`).join('')}</div></div></div></div></div>
     <div class="gb"><h3 style="margin:14px 0 6px">Карта поля</h3>
     <div class="board" id="board">${cells}<div class="center"><div class="logo">Aniverse</div><div class="ctext">${turnText}</div>${card}<div class="cfocus">${roadCard(p.pos)}</div></div></div></div></div>`);
   $('#app').classList.add('g'); fitBoard();
-  $$('.board [data-cell]').forEach(el=>el.onclick=()=>{ scrollRoad(+el.dataset.cell, true); document.getElementById('road').scrollIntoView({behavior:'smooth', block:'center'}); });
+  $$('.board [data-cell]').forEach(el=>el.onclick=()=>{ if (wide()) return cellInfo(+el.dataset.cell); scrollRoad(+el.dataset.cell, true); document.getElementById('road').scrollIntoView({behavior:'smooth', block:'center'}); });
   $$('.road [data-rc], .cfocus [data-rc]').forEach(el=>el.onclick=()=>cellInfo(+el.dataset.rc));
   $$('[data-pl]').forEach(el=>el.onclick=()=>playerInfo(el.dataset.pl));
   $$('[data-emo]').forEach(b=>b.onclick=()=>sendEmote(b.dataset.emo));
@@ -825,7 +931,7 @@ function playerInfo(id){
     <div class="kv"><span class="muted">Мора</span><span class="gd">${x.mora}</span><span class="muted">Состояние</span><span>${netWorth(S,x)}</span><span class="muted">Молитв</span><span>${x.pulls}, из них 5★: ${x.got5}</span><span class="muted">Гарантия 5★</span><span>через ${Math.max(1,6-x.pity)} молитв</span></div>
     <h3>Стихии</h3><div style="font-size:13.5px">${Object.keys(ELEM).map(e=>`<div><span class="el" style="background:${ELEM[e].c}"></span>${e}: ${ec[e]||0}${(ec[e]||0)>=3?` — <span class="good">${RESONANCE[e]}</span>`:''}</div>`).join('')}</div>
     <p class="muted" style="font-size:12px">Резонанс включается, когда у игрока 3 персонажа одной стихии.</p>
-    <h3>Клетки</h3><div style="font-size:13.5px">${cells.map(o=>`${esc(CELLS[o.i].n)}${o.c.chars.length?` (${o.c.chars.length})`:''}${o.c.mort?' — заложен':''}`).join('<br>')||'пока нет'}</div>`);
+    <h3>Что куплено (${cells.length})</h3>${cells.length?`<div class="pcells">${cells.map(o=>roadCard(o.i)).join('')}</div>`:'<div class="muted">пока ничего</div>'}`);
 }
 function gameMenu(){
   const m = modal(`<h2 style="margin-top:0">Меню</h2><div class="col">
@@ -866,7 +972,29 @@ function roadCard(i){
 let roadKey = null, roadScroll = 0;
 function scrollRoad(i, smooth){ const r = $('#road'); if (!r) return; const el = r.querySelector(`[data-rc="${i}"]`); if (!el) return;
   const target = r.scrollLeft + el.getBoundingClientRect().left - r.getBoundingClientRect().left - (r.clientWidth - el.offsetWidth)/2; if (smooth) r.scrollTo({left:target, behavior:'smooth'}); else r.scrollLeft = target; }
-function fitBoard(){ const b = $('#board'); if (b) b.style.setProperty('--z', Math.max(1, b.clientWidth/330).toFixed(2)); }
+function wide(){ return matchMedia('(min-width:1000px)').matches; }
+function fitBoard(){ const b = $('#board'); if (!b) return; b.style.setProperty('--z', Math.max(1, b.clientWidth/330).toFixed(2));
+  b.style.setProperty('--u', (Math.min(b.clientHeight, b.clientWidth*0.85)/100).toFixed(2)+'px'); }
+function ownChips(x){ const S = G_S; const own = S.cells.map((c,i)=>({c,i})).filter(o=>o.c.owner===x.id);
+  if (!own.length) return ''; return `<span class="ochips">${own.map(o=>{ const d = CELLS[o.i]; const c = d.type==='banner'?REGIONS[d.reg].c:d.type==='tp'?'#7aa0ff':'#c0c0d8'; return `<i title="${esc(d.n)}" style="background:${c}${o.c.mort?';opacity:.35':''}">${o.c.chars.length||''}</i>`; }).join('')}</span>`; }
+function cellRich(i){
+  const S = G_S, d = CELLS[i], st = S.cells[i], own = st.owner ? playerById(st.owner) : null;
+  const side = sideOf(i);
+  if (side==='corner'){
+    const sub = ({start:'+200 моры за круг', jail:'В гостях или в заточении', park:'Отдых, ничего не происходит', gojail:'Отправка в Меропид'})[d.type]||'';
+    return `<div class="cx cxc"><div class="xn">${esc(d.n)}</div><div class="xs">${sub}</div></div>`;
+  }
+  const head = d.type==='banner' ? REGIONS[d.reg].n : d.type==='tp' ? 'Телепорт' : d.type==='util' ? 'Предприятие' : ({chance:'Сокровища', quest:'Гильдия', tax:'Налог'})[d.type]||'';
+  let val = '';
+  if (d.type==='banner' || d.type==='tp' || d.type==='util'){
+    if (st.mort) val = `<span class="xv mut">в залоге</span>`;
+    else if (own) val = d.type==='util' ? `<span class="xv">кубики ×${S.cells.filter((x,j)=>CELLS[j].type==='util'&&x.owner===st.owner).length===2?10:4}</span>` : `<span class="xv">рента <b>${rentOf(S,i,7)}</b></span>`;
+    else val = `<span class="xv mut">${d.type==='banner'?'молитва':'цена'} <b>${d.price}</b></span>`;
+  } else if (d.type==='tax') val = `<span class="xv bad">−${d.amt}</span>`;
+  else val = `<span class="xv mut">тяни карту</span>`;
+  const minis = st.chars.slice(0,4).map(id=>{ const ch = S.roster[id]; return ch ? `<span class="xmi" style="--mc:${ch.r===5?'#f6d98a':'#b48cff'}">${ART[id]?`<img src="${ART[id]}" alt="">`:`<em style="background:${ELEM[ch.e]?ELEM[ch.e].c:'#999'}">${esc(ch.n[0])}</em>`}</span>` : ''; }).join('') + (st.chars.length>4?`<span class="xmore">+${st.chars.length-4}</span>`:'');
+  return `<div class="cx"><div class="xh">${esc(head)}</div><div class="xn">${esc(d.n)}</div>${minis?`<div class="xm">${minis}</div>`:''}<div class="xf">${own?`<span class="xo" style="background:${own.color}" title="${esc(own.name)}"></span>`:''}${val}</div></div>`;
+}
 window.addEventListener('resize', fitBoard);
 function roadFocus(pos, key){
   const r = $('#road'); if (!r) return;
@@ -884,10 +1012,20 @@ function effects(){
 function floatText(t){ const e = document.createElement('div'); e.className = 'float'; e.textContent = t; document.body.appendChild(e); setTimeout(()=>e.remove(), 1900); }
 function showPull(lp){
   const ch = G_S.roster[lp.char]; if (!ch) return; const who = playerById(lp.who);
-  const col = ch.r===5 ? 'rgba(255,205,110,.55)' : 'rgba(170,120,255,.5)';
-  const o = document.createElement('div'); o.className = 'pull'; o.style.setProperty('--pc', col);
-  o.innerHTML = `<div class="beam"></div>${portrait(lp.char)}<div class="cap">${ch.r===5?'★★★★★ ':''}${esc(ch.n)}</div><div class="sub">${esc(who.name)} · ${esc(CELLS[lp.cell].n)}</div><div class="sub" style="font-size:12px;margin-top:10px">нажми, чтобы продолжить</div>`;
-  document.body.appendChild(o); const close = ()=>o.remove(); o.onclick = close; setTimeout(close, ch.r===5 ? 3600 : 2200);
+  const five = ch.r===5, ec = ELEM[ch.e] ? ELEM[ch.e].c : '#999';
+  $$('.wish').forEach(x=>x.remove());
+  const o = document.createElement('div'); o.className = 'wish ' + (five ? 'w5' : 'w4');
+  o.style.setProperty('--wc', five ? '#ffcf6e' : '#b98bff'); o.style.setProperty('--ec', ec);
+  const stars = Array.from({length:ch.r}, (_,k)=>`<b style="animation-delay:${(2.15+k*0.13).toFixed(2)}s">★</b>`).join('');
+  o.innerHTML = `<div class="wsky"></div><div class="wrays"></div>
+    <div class="wmet"><i></i></div><div class="wmet m2"><i></i></div>
+    <div class="wflash"></div>
+    <div class="wart">${ART[lp.char] ? `<img src="${ART[lp.char]}" alt="">` : `<div class="wemb"><span>${esc(ch.n[0])}</span></div>`}</div>
+    <div class="winfo"><div class="wel">${esc(ch.e)}</div><div><div class="wnm">${esc(ch.n)}</div><div class="wst">${stars}</div><div class="wsub">${esc(who.name)} · ${esc(CELLS[lp.cell].n)}</div></div></div>
+    <div class="wskip">нажми, чтобы продолжить</div>`;
+  document.body.appendChild(o);
+  const close = ()=>{ o.classList.add('out'); setTimeout(()=>o.remove(), 250); };
+  o.onclick = close; setTimeout(close, five ? 5600 : 4200);
 }
 
 /* ---------- персонажи и арты ---------- */
