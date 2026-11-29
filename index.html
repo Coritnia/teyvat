@@ -606,13 +606,13 @@ function pullCost(S, p, i){ const d = CELLS[i]; const base = S.cells[i].chars.le
 function canPullAt(S, p, i){ const c = S.cells[i]; return isB(i) && c.chars.length<MAX_CHARS && !isMort(S,i,p.id) && poolFor(S, p, CELLS[i].reg).length>0; }
 
 /* старые сохранения: персонажи были строками, владелец — у клетки */
-function migrateState(S){ if (!S || !S.cells) return S; S.cells.forEach((c,i)=>{ if (c.chars.length && typeof c.chars[0]==='string') c.chars = c.chars.map(id=>({id, o:c.owner}));
+function migrateState(S){ if (!S || !S.cells) return S; if (!S.id) S.id = Math.random().toString(36).slice(2,10); S.cells.forEach((c,i)=>{ if (c.chars.length && typeof c.chars[0]==='string') c.chars = c.chars.map(id=>({id, o:c.owner}));
   if (typeof c.mort!=='object' || c.mort===null){ const m = c.mort; c.mort = {}; if (m && c.owner) c.mort[c.owner] = true; }
   if (typeof c.cat!=='object' || c.cat===null){ const k = c.cat; c.cat = {}; if (k && c.owner) c.cat[c.owner] = k; }
   if (CELLS[i].type==='banner' || CELLS[i].type==='tp') c.owner = null; }); return S; }
 /* ---------- новая игра ---------- */
 function newGame(opts){
-  const S = {v:1, seq:0, phase:'lobby', players:[], cells:CELLS.map(()=>({owner:null, chars:[], mort:{}, cat:{}})),
+  const S = {v:1, id:Math.random().toString(36).slice(2,10), seq:0, phase:'lobby', players:[], cells:CELLS.map(()=>({owner:null, chars:[], mort:{}, cat:{}})),
     turn:0, round:1, maxRounds:opts.maxRounds||20, startMora:opts.startMora||1500, dice:[0,0], stage:'roll', doubles:0,
     pending:null, log:[], card:null, lastPull:null, roster:buildRoster(opts.roster||DEFAULT_ROSTER), winner:null, anemoUsed:false};
   return S;
@@ -1660,18 +1660,19 @@ const SND = (()=>{
 document.addEventListener('pointerdown', ()=>SND.unlock(), {once:true});
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 function effects(){
-  const S = G_S;
-  if ((S.rollSeq||0) !== SEEN.roll){ const first = !SEEN.roll; SEEN.roll = S.rollSeq||0; if (!first) SND.play('dice'); if (!first) $$('[data-d] .cube').forEach(el=>{ el.classList.remove('roll'); void el.offsetWidth; el.style.setProperty('--sx', (720+Math.floor(Math.random()*3)*360)+'deg'); el.style.setProperty('--sy', (540+Math.floor(Math.random()*3)*360)+'deg'); el.classList.add('roll'); }); }
+  const S = G_S; if (SEEN.game !== S.id){ SEEN.game = S.id; SEEN.ready = false; }
+  if ((S.rollSeq||0) !== SEEN.roll){ const first = !SEEN.ready; SEEN.roll = S.rollSeq||0; if (!first) SND.play('dice'); if (!first) $$('[data-d] .cube').forEach(el=>{ el.classList.remove('roll'); void el.offsetWidth; el.style.setProperty('--sx', (720+Math.floor(Math.random()*3)*360)+'deg'); el.style.setProperty('--sy', (540+Math.floor(Math.random()*3)*360)+'deg'); el.classList.add('roll'); }); }
   animTokens();
-  if (S.lastPull && S.lastPull.seq !== SEEN.pull){ const first = !SEEN.pull; SEEN.pull = S.lastPull.seq; if (!first){ if (isMe(S.lastPull.who)) showPull(S.lastPull); else { feedPull(S.lastPull); SND.play('feed'); } } }
-  if (S.lastAuction && S.lastAuction.seq !== SEEN.auc){ const first = !SEEN.auc; SEEN.auc = S.lastAuction.seq; if (!first){ const x = playerById(S.lastAuction.by); feed(`<span class="fico">⚖</span><span><b style="color:${x.color}">${esc(x.name)}</b> выигрывает аукцион<br><span class="muted">${esc(CELLS[S.lastAuction.cell].n)} · ${S.lastAuction.amt} моры</span></span>`); SND.play('coin'); } }
-  if (S.lastTrade && S.lastTrade.seq !== SEEN.trade){ const first = !SEEN.trade; SEEN.trade = S.lastTrade.seq; if (!first){ feedTrade(S.lastTrade); SND.play('trade'); } }
-  if (S.card && S.card.seq !== SEEN.card){ const first = !SEEN.card; SEEN.card = S.card.seq; if (!first){ if (isMe(S.card.who)) showCard(S.card); else feedCard(S.card); } }
+  if (S.lastPull && S.lastPull.seq !== SEEN.pull){ const first = !SEEN.ready; SEEN.pull = S.lastPull.seq; if (!first){ if (isMe(S.lastPull.who)) showPull(S.lastPull); else { feedPull(S.lastPull); SND.play('feed'); } } }
+  if (S.lastAuction && S.lastAuction.seq !== SEEN.auc){ const first = !SEEN.ready; SEEN.auc = S.lastAuction.seq; if (!first){ const x = playerById(S.lastAuction.by); feed(`<span class="fico">⚖</span><span><b style="color:${x.color}">${esc(x.name)}</b> выигрывает аукцион<br><span class="muted">${esc(CELLS[S.lastAuction.cell].n)} · ${S.lastAuction.amt} моры</span></span>`); SND.play('coin'); } }
+  if (S.lastTrade && S.lastTrade.seq !== SEEN.trade){ const first = !SEEN.ready; SEEN.trade = S.lastTrade.seq; if (!first){ feedTrade(S.lastTrade); SND.play('trade'); } }
+  if (S.card && S.card.seq !== SEEN.card){ const first = !SEEN.ready; SEEN.card = S.card.seq; if (!first){ if (isMe(S.card.who)) showCard(S.card); else feedCard(S.card); } }
   if (S.trade && S.trade.seq !== SEEN.offer){ SEEN.offer = S.trade.seq; if (isMe(S.trade.to) && (NET.role!=='local' || !playerById(S.trade.to).bot)) tradeIncoming(); }
-  if (S.lastRent && S.lastRent.seq !== SEEN.rent){ const first = !SEEN.rent; SEEN.rent = S.lastRent.seq; if (!first){ SND.play('coin'); const a = playerById(S.lastRent.from), b = playerById(S.lastRent.to); floatText(`${a.name} → ${b.name}: ${S.lastRent.amt}`); } }
-  if (S.lastReact && S.lastReact.seq !== SEEN.react){ const first = !SEEN.react; SEEN.react = S.lastReact.seq; if (!first) showReact(S.lastReact); }
-  const lc = (S.chat||[]).slice(-1)[0]; if (lc && lc.seq !== SEEN.chat){ const first = !SEEN.chat; SEEN.chat = lc.seq; if (!first && lc.pid!==NET.myPid){ const x = playerById(lc.pid); if (x){ SND.play('feed'); if (!$('#chl') || !wide()) feed(`<span class="fico">✎</span><span><b style="color:${x.color}">${esc(x.name)}</b><br>${esc(lc.t)}</span>`, 6000); } } }
-  if (S.emote && S.emote.seq !== SEEN.emote){ const first = !SEEN.emote; SEEN.emote = S.emote.seq; if (!first){ const x = playerById(S.emote.pid); const e = document.createElement('div'); e.className = 'emo'; e.innerHTML = `<b style="color:${x.color}">${esc(x.name)}:</b> ${esc(S.emote.e)}`; document.body.appendChild(e); setTimeout(()=>e.remove(), 2300); } }
+  if (S.lastRent && S.lastRent.seq !== SEEN.rent){ const first = !SEEN.ready; SEEN.rent = S.lastRent.seq; if (!first){ SND.play('coin'); const a = playerById(S.lastRent.from), b = playerById(S.lastRent.to); floatText(`${a.name} → ${b.name}: ${S.lastRent.amt}`); } }
+  if (S.lastReact && S.lastReact.seq !== SEEN.react){ const first = !SEEN.ready; SEEN.react = S.lastReact.seq; if (!first) showReact(S.lastReact); }
+  const lc = (S.chat||[]).slice(-1)[0]; if (lc && lc.seq !== SEEN.chat){ const first = !SEEN.ready; SEEN.chat = lc.seq; if (!first && lc.pid!==NET.myPid){ const x = playerById(lc.pid); if (x){ SND.play('feed'); if (!$('#chl') || !wide()) feed(`<span class="fico">✎</span><span><b style="color:${x.color}">${esc(x.name)}</b><br>${esc(lc.t)}</span>`, 6000); } } }
+  if (S.emote && S.emote.seq !== SEEN.emote){ const first = !SEEN.ready; SEEN.emote = S.emote.seq; if (!first){ const x = playerById(S.emote.pid); const e = document.createElement('div'); e.className = 'emo'; e.innerHTML = `<b style="color:${x.color}">${esc(x.name)}:</b> ${esc(S.emote.e)}`; document.body.appendChild(e); setTimeout(()=>e.remove(), 2300); } }
+  SEEN.ready = true;
 }
 function showReact(r){
   SND.play('react');
