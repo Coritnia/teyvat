@@ -279,6 +279,14 @@ input,select{font:inherit;color:var(--ink);background:#0c1333;border:1px solid v
 .rico{position:absolute;left:50%;top:-110px;transform:translateX(-50%);animation:rpop 2.5s cubic-bezier(.2,1.4,.4,1) forwards}.rxp{height:64px;width:auto;filter:drop-shadow(0 0 14px rgba(255,255,255,.5))}
 .cbadge{flex:none;display:inline-block;min-width:30px;text-align:center;font-size:11px;font-weight:700;padding:2px 6px;border-radius:7px;background:linear-gradient(180deg,#fff1b8,#d9a53a);color:#2a1c04}
 .tbal{margin-top:10px;font-size:12.5px;line-height:1.45;padding:8px 10px;border-radius:10px;background:rgba(239,122,90,.1);border:1px solid rgba(239,122,90,.35)}.tbal.ok{background:rgba(105,219,124,.08);border-color:rgba(105,219,124,.35)}
+.mold{color:var(--dim);text-decoration:line-through;font-size:.9em}
+.mnew{color:#7ff0c8;font-weight:700;text-shadow:0 0 8px rgba(127,240,200,.6);padding:0 5px;border-radius:6px;background:rgba(127,240,200,.12);animation:mglow 2.4s ease-in-out infinite}
+@keyframes mglow{50%{text-shadow:0 0 14px rgba(127,240,200,.95)}}
+.alchn{font-size:12px;color:#7ff0c8;background:rgba(127,240,200,.08);border:1px solid rgba(127,240,200,.3);border-radius:8px;padding:4px 8px;margin-bottom:6px}
+.xrm{font-style:normal;font-size:calc(var(--u)*1.05);margin-left:2px;color:#10142b;font-weight:700}
+.xr.boost .xrm{color:#0b3d2e;background:#7ff0c8;border-radius:4px;padding:0 2px;box-shadow:0 0 6px #7ff0c8}
+.rmul{position:absolute;left:50%;top:clamp(26px,3vw,42px);transform:translateX(-50%);font-size:clamp(18px,1.8vw,26px);font-weight:700;color:var(--gold2);text-shadow:0 2px 8px #000;animation:rfade 2.5s forwards}
+.rmul.boost{color:#7ff0c8;text-shadow:0 0 12px rgba(127,240,200,.9),0 2px 6px #000}
 /* настройки */
 .srow{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:15px}.srow input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:#e9c46a}.srow input[type=range]{flex:1}
 /* предпросмотр обмена */
@@ -314,7 +322,7 @@ input,select{font:inherit;color:var(--ink);background:#0c1333;border:1px solid v
 @keyframes ring{0%{transform:scale(.2);opacity:1}100%{transform:scale(4.5);opacity:0}}
 .react .rname{position:absolute;left:50%;top:-34px;transform:translateX(-50%);white-space:nowrap;font-family:var(--serif);font-weight:700;font-size:clamp(28px,4vw,60px);
  background:linear-gradient(90deg,var(--ca),#fff,var(--cb));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px rgba(0,0,0,.8));animation:rpop 2.5s cubic-bezier(.2,1.4,.4,1) forwards}
-.react .rsub{position:absolute;left:50%;top:clamp(30px,3.6vw,50px);transform:translateX(-50%);white-space:nowrap;font-size:clamp(12px,1.1vw,16px);color:#fff;background:rgba(6,9,28,.85);padding:4px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.15);animation:rfade 2.5s forwards}
+.react .rsub{position:absolute;left:50%;top:clamp(62px,6.4vw,86px);transform:translateX(-50%);white-space:nowrap;font-size:clamp(12px,1.1vw,16px);color:#fff;background:rgba(6,9,28,.85);padding:4px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.15);animation:rfade 2.5s forwards}
 @keyframes rpop{0%{transform:translateX(-50%) scale(2.2);opacity:0}12%{transform:translateX(-50%) scale(1);opacity:1}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-14px)}}
 @keyframes rfade{0%,15%{opacity:0}25%,80%{opacity:1}100%{opacity:0}}
 .cell.zap{animation:zap .9s 2}
@@ -693,7 +701,7 @@ function liquidate(S, p, need){
 function bankrupt(S, p, to){
   p.bankrupt = true; log(S, `${p.name} — банкрот! Его персонажи и клетки освобождаются.`);
   S.cells.forEach(c=>{ c.chars = c.chars.filter(x=>x.o!==p.id); delete c.mort[p.id]; delete c.cat[p.id]; if (c.grow) delete c.grow[p.id]; if (c.owner===p.id){ c.owner = null; } });
-  if (alive(S).length<=1) endGame(S);
+  if (alive(S).length<=1 || !alive(S).some(x=>!x.bot && !x.away)){ if (alive(S).length>1) log(S, 'Живых игроков не осталось — партия завершается.'); endGame(S); }
 }
 /* статистика для итогов: состояние каждого игрока по кругам, рекорды */
 function stats(S){ return S.stats || (S.stats = {hist:[], maxRent:null, reacts:{}, trades:0, auctions:0}); }
@@ -772,7 +780,7 @@ function reactionEffect(S, p, owner, i, re, r){
   else if (re.n==='Кристаллизация'){ owner.shield = 1; txt = `${owner.name} получает щит.`; }
   if (txt) log(S, `${re.n}! ${txt}`);
   { const st = stats(S); st.reacts[owner.id] = (st.reacts[owner.id]||0) + 1; }
-  S.lastReact = {n:re.n, a:re.a, b:re.b, cell:i, txt, seq:S.seq};
+  const boost = ownsUtil(S, owner, ALCH); S.lastReact = {n:re.n, a:re.a, b:re.b, cell:i, txt, seq:S.seq, m:Math.round((re.m+(boost?0.2:0))*10)/10, boost};
 }
 function doPull(S, p, i, free){
   const d = CELLS[i], c = S.cells[i];
@@ -1192,9 +1200,9 @@ function scheduleBots(){
   clearTimeout(botTimer); clearTimeout(awayTimer);
   if (!G_S || G_S.phase!=='play') return;
   const p = cur(G_S);
-  if (G_S.stage==='auction'){ botTimer = setTimeout(()=>{ if (!G_S.auction) return; if (!auctionBotBids(G_S) && Date.now() >= G_S.auction.ends) act(G_S, p.id, {t:'auctionClose'}); hostChanged(); }, Math.max(500, 1100*((typeof SETTINGS!=='undefined' && SETTINGS.botSpeed)||1))); return; }
-  if (p.bot){ botTimer = setTimeout(()=>{ const a = botStep(G_S); if (a && a.t==='wait'){ scheduleBots(); return; } if (a){ const r = act(G_S, p.id, a); if (r && r.err) act(G_S, p.id, {t:'end'}); } hostChanged(); }, BOT_DELAY()); }
-  else if (p.away){ awayTimer = setTimeout(()=>{ if (cur(G_S)===p && p.away){ const a = botStep(G_S); if (a){ const r = act(G_S, p.id, a); if (r && r.err) act(G_S, p.id, {t:'end'}); } hostChanged(); } }, 4000); }
+  if (G_S.stage==='auction'){ botTimer = setTimeout(()=>{ if (!G_S || (NET.role!=='host' && NET.role!=='local')) return;  if (!G_S.auction) return; if (!auctionBotBids(G_S) && Date.now() >= G_S.auction.ends) act(G_S, p.id, {t:'auctionClose'}); hostChanged(); }, Math.max(500, 1100*((typeof SETTINGS!=='undefined' && SETTINGS.botSpeed)||1))); return; }
+  if (p.bot){ botTimer = setTimeout(()=>{ if (!G_S || (NET.role!=='host' && NET.role!=='local')) return;  const a = botStep(G_S); if (a && a.t==='wait'){ scheduleBots(); return; } if (a){ const r = act(G_S, p.id, a); if (r && r.err) act(G_S, p.id, {t:'end'}); } hostChanged(); }, BOT_DELAY()); }
+  else if (p.away){ awayTimer = setTimeout(()=>{ if (!G_S || (NET.role!=='host' && NET.role!=='local')) return; if (cur(G_S)===p && p.away){ const a = botStep(G_S); if (a){ const r = act(G_S, p.id, a); if (r && r.err) act(G_S, p.id, {t:'end'}); } hostChanged(); } }, 4000); }
 }
 let lastMoveSeen = null;
 /* боты ходят в темпе, за которым можно следить: ждём, пока фишка дойдёт, и даём рассмотреть молитву */
@@ -1236,8 +1244,20 @@ function hostGone(){
   let tries = 0; const go = ()=>{ tries++; joinRoom(NET.code, myName(), gen).then(()=>{}, ()=>{ if (tries<6) setTimeout(go, 2500); else { NET.migrating = false; toast('Не удалось переподключиться'); } }); };
   setTimeout(go, 2500);
 }
+/* хост сам выходит из партии: передаёт игру следующему живому игроку */
+function hostHandOff(){
+  if (NET.role!=='host' || !G_S || G_S.phase!=='play') return false;
+  const me = G_S.players.find(p=>p.id===NET.myPid); const succ = G_S.players.find(p=>!p.bot && !p.bankrupt && !p.away && p.id!==NET.myPid && [...NET.links.values()].some(L=>L.pid===p.id));
+  if (!succ) return false;
+  if (me) me.away = true; log(G_S, `${me?me.name:'Хост'} вышел. Игру теперь ведёт ${succ.name}.`); hostChanged();
+  for (const L of NET.links.values()) L.send({t:'hostLeave', to:succ.id}); clearTimeout(botTimer); clearTimeout(awayTimer);
+  setTimeout(()=>{ clearInterval(pingTimer); mqClose(); try{ NET.bc && NET.bc.close(); }catch(e){} NET.links.clear(); }, 600);
+  try{ localStorage.removeItem('aniverse_game'); }catch(e){}
+  return true;
+}
 function clientOnMsg(m){
   NET.lastMsg = Date.now();
+  if (m.t==='hostLeave'){ NET.migrating = false; setTimeout(hostGone, m.to===NET.myPid ? 700 : 2200); return; }
   if (m.t==='welcome'){ NET.myPid = m.pid; NET.gen = m.gen||0; NET.migrating = false; setStatus('В комнате '+m.code); saveSession(); }
   else if (m.t==='state'){ G_S = m.S; NET.clockOff = (m.S.hostNow||Date.now()) - Date.now(); if (NET.onUpdate) NET.onUpdate(); }
   else if (m.t==='err'){ toast(m.msg); }
@@ -1289,6 +1309,10 @@ function hasCellArt(i){ return !!ART[cellKey(i)]; }
 function leaderId(S){ if (S.phase!=='play' || S.round<2) return null; const L = S.players.filter(x=>!x.bankrupt).map(x=>({id:x.id, w:netWorth(S,x)})).sort((a,b)=>b.w-a.w); return L.length>1 && L[0].w>L[1].w ? L[0].id : null; }
 const ELI = e=>DEF_ART['ui:el-'+e] ? `<img class="eli" src="${DEF_ART['ui:el-'+e]}" alt="">` : '';
 const RXI = (n, cls)=>DEF_ART['ui:rx-'+n] ? `<img class="${cls||'rxi'}" src="${DEF_ART['ui:rx-'+n]}" alt="${n}">` : '';
+/* множитель реакции для игрока: владелец Алхимического стола видит усиленный */
+function hasAlch(pl){ return !!pl && ownsUtil(G_S, pl, ALCH); }
+function multHTML(m, pl){ if (!hasAlch(pl)) return `<span class="gd">×${m}</span>`; const nm = Math.round((m+0.2)*10)/10;
+  return `<span class="mold">×${m}</span> <span class="mnew" title="Алхимический стол: +0.2">${DEF_ART['cell:'+slug('Алхимический стол')]?'':'⚗'}×${nm}</span>`; }
 const UIC = n=>DEF_ART['ui:'+n] ? `<img class="uic" src="${DEF_ART['ui:'+n]}" alt="">` : '';
 function isIcon(i){ return !!ART['icon:'+slug(CELLS[i].n)] && ART[cellKey(i)]===DEF_ART[cellKey(i)]; }
 function cellBg(i){ return hasCellArt(i) ? `<div class="xbg ${cellCls(i)} ${isIcon(i)?'ico':''}"></div>` : ''; }
@@ -1318,18 +1342,17 @@ function home(){
       ${sess && sess.code && !(saved && saved.role==='host') ? `<button id="hRejoin">Вернуться в комнату ${esc(sess.code)}<small>Если связь оборвалась</small></button>`:''}
       <button id="hHost">Создать комнату<small>Друзья подключатся по коду со своих телефонов</small></button>
       <button id="hJoin">Войти по коду<small>Введи код, который прислал хост</small></button>
-      <button id="hLocal">Игра на одном устройстве<small>Передавайте телефон по кругу, можно добавить ботов</small></button>
-      <button id="hRoster">Персонажи и арты<small>Список персонажей, свои картинки, пак артов для друзей</small></button>
+      <button id="hRoster">Персонажи и арты<small>Свои картинки персонажей — скины, пак артов для друзей</small></button>
       <button id="hHelp" class="ghost">Как играть</button><button id="hSet" class="ghost">Настройки</button>
-      <button id="hTest" class="ghost">Тестовая комната во вкладках<small>Проверка игры по сети в нескольких вкладках одного браузера, без интернета</small></button>
+      ${location.search.includes('test')?`<button id="hTest" class="ghost">Тестовая комната во вкладках<small>Проверка игры по сети в нескольких вкладках одного браузера, без интернета</small></button>`:''}
     </div>`);
   const getName = ()=>{ const n = $('#nm').value.trim(); if (!n){ toast('Введи имя'); return null; } setName(n); return n; };
   $('#hHost').onclick = async ()=>{ const n = getName(); if (!n) return; USE_BC = false; try{ toast('Открываю комнату…'); await hostRoom(n); lobby(); }catch(e){ toast(e.message||'Не удалось открыть комнату'); } };
-  $('#hTest').onclick = async ()=>{ const n = getName(); if (!n) return; const m = modal(`<h2 style="margin-top:0">Тестовая комната</h2><p class="muted">Работает только между вкладками этого браузера. Код начинается с буквы T.</p><div class="row"><button class="gold grow" id="tHost">Создать</button><button class="grow" id="tJoin">Войти по коду</button></div>`);
+  if ($('#hTest')) $('#hTest').onclick = async ()=>{ const n = getName(); if (!n) return; const m = modal(`<h2 style="margin-top:0">Тестовая комната</h2><p class="muted">Работает только между вкладками этого браузера. Код начинается с буквы T.</p><div class="row"><button class="gold grow" id="tHost">Создать</button><button class="grow" id="tJoin">Войти по коду</button></div>`);
     m.querySelector('#tHost').onclick = async ()=>{ USE_BC = true; closeModal(); await hostRoom(n); lobby(); };
     m.querySelector('#tJoin').onclick = ()=>{ USE_BC = true; closeModal(); joinDialog(n); }; };
   $('#hJoin').onclick = ()=>{ const n = getName(); if (!n) return; USE_BC = false; joinDialog(n); };
-  $('#hLocal').onclick = ()=>{ const n = getName(); if (!n) return; NET.role = 'local'; G_S = newGame({maxRounds:20, roster:customRosterSrc()}); NET.myPid = addPlayer(G_S, {name:n}); lobby(); };
+  if ($('#hLocal')) $('#hLocal').onclick = ()=>{ const n = getName(); if (!n) return; NET.role = 'local'; G_S = newGame({maxRounds:20, roster:customRosterSrc()}); NET.myPid = addPlayer(G_S, {name:n}); lobby(); };
   $('#hRoster').onclick = ()=>rosterScreen();
   $('#hHelp').onclick = help; $('#hSet').onclick = settingsModal;
   const rs = $('#hResume'); if (rs) rs.onclick = async ()=>{ G_S = saved.S; NET.myPid = saved.pid; if (saved.role==='local'){ NET.role = 'local'; rerender(); scheduleBots(); return; }
@@ -1414,7 +1437,7 @@ function game(){
   if (S.phase==='over') setTimeout(gameOver, 600);
 }
 function actionsHTML(){
-  const S = G_S; if (S.phase==='over') return `<div class="row"><button class="gold grow" id="aOver">Итоги партии</button></div>`;
+  const S = G_S; if (S.phase==='over') return `<div class="row"><button class="gold grow" id="aOver">Итоги партии</button><button class="grow" id="aNew">Новая партия</button></div>`;
   const p = cur(S), mine = myTurn();
   if (S.stage==='auction' && S.auction) return auctionHTML();
   const tr = S.trade ? `<div class="trbar">${isMe(S.trade.from)?`Ждём ответа <b>${esc(playerById(S.trade.to).name)}</b> на обмен… <button class="sm ghost" id="trCancel">Отозвать</button>`:isMe(S.trade.to)?`<b>${esc(playerById(S.trade.from).name)}</b> предлагает тебе обмен. <button class="sm gold" id="trShow">Посмотреть</button>`:`Идёт обмен: ${esc(playerById(S.trade.from).name)} → ${esc(playerById(S.trade.to).name)}`}</div>` : '';
@@ -1458,7 +1481,7 @@ function auctionHTML(){
     <div class="muted" style="font-size:12px;margin-top:6px">Каждая ставка продлевает торги на 6 секунд. Не хочешь — просто не ставь.</div></div>`;
 }
 setInterval(()=>{ const el = document.getElementById('aucT'); if (el) el.textContent = aucLeft()+' с'; }, 400);
-function bindActions(){ $$('[data-bid]').forEach(b=>b.onclick=()=>{ SND.play('coin'); sendAct({t:'bid', amt:+b.dataset.bid, as:b.dataset.as}); }); $$('[data-a]').forEach(b=>b.onclick=()=>{ b.disabled = true; SND.play('click'); sendAct({t:b.dataset.a}); }); const o = $('#aOver'); if (o) o.onclick = gameOver;
+function bindActions(){ $$('[data-bid]').forEach(b=>b.onclick=()=>{ SND.play('coin'); sendAct({t:'bid', amt:+b.dataset.bid, as:b.dataset.as}); }); $$('[data-a]').forEach(b=>b.onclick=()=>{ b.disabled = true; SND.play('click'); sendAct({t:b.dataset.a}); }); const o = $('#aOver'); if (o) o.onclick = gameOver; const nw = $('#aNew'); if (nw) nw.onclick = newMatch;
   const t1 = $('#trOpen'); if (t1) t1.onclick = ()=>tradeModal(); const t2 = $('#trCancel'); if (t2) t2.onclick = ()=>sendAct({t:'tradeCancel', as:G_S.trade.from}); const t3 = $('#trShow'); if (t3) t3.onclick = tradeIncoming; }
 /* ---------- обмен ---------- */
 function charsOf(S, pid){ const m = {}; S.cells.forEach((c,i)=>c.chars.forEach(x=>{ if (x.o!==pid) return; (m[x.id] = m[x.id] || {id:x.id, n:0, cells:[], mort:false}).n++; if (!m[x.id].cells.includes(i)) m[x.id].cells.push(i); if (isMort(S,i,pid)) m[x.id].mort = true; })); return Object.values(m).sort((a,b)=>S.roster[b.id].r-S.roster[a.id].r || b.n-a.n); }
@@ -1523,7 +1546,7 @@ function cellInfo(i){
       ${hs.map(o=>{ const mine = stakeOf(S,i,o.id); const re = cellReaction(S,i,o.id), rr = Math.round(rentFor(S,i,o.id,7));
         return `<div class="stake" style="--oc:${o.color}"><div class="sh"><span class="dot" style="background:${o.color}"></span><b>${esc(o.name)}</b>${o.id===v.id?' <span class="muted">(ты)</span>':''}<span class="grow"></span>${isMort(S,i,o.id)?'<span class="bad">доля в залоге</span>':`рента <b class="gd">${rr}</b>`}</div>
           <div class="pgrid">${mine.map((x,k)=>portrait(x.id,{dup:mine.slice(0,k).filter(y=>y.id===x.id).length||0})).join('')}</div>
-          <div class="muted" style="font-size:12px;margin-top:4px">${ownsRegion(S,o,d.reg)?'Весь регион: ×2. ':''}${re?`Реакция <b style="color:var(--ink)">${re.n}</b> ×${re.m}: ${re.t}`:'Реакции нет — нужны две стихии у одного владельца.'}${st.cat&&st.cat[o.id]?` Катализ +${st.cat[o.id]*10}%.`:''}</div></div>`; }).join('')}
+          <div class="muted" style="font-size:12px;margin-top:4px">${ownsRegion(S,o,d.reg)?'Весь регион: ×2. ':''}${re?`Реакция <b style="color:var(--ink)">${re.n}</b> ${multHTML(re.m, o)}: ${re.t}`:'Реакции нет — нужны две стихии у одного владельца.'}${st.cat&&st.cat[o.id]?` Катализ +${st.cat[o.id]*10}%.`:''}</div></div>`; }).join('')}
       <h3>Кто может выпасть ${esc(v.name)}</h3><div style="font-size:13px;line-height:1.7">${Object.values(S.roster).filter(x=>x.reg===d.reg || (x.reg==='teyvat' && (d.reg!=='archon' || x.r===5))).sort((a,b)=>b.r-a.r).map(x=>{ const t = takenBy(S,x.id); const tp = t && t!==v.id ? playerById(t) : null;
         return `<span class="chip" style="${x.r===5?'color:var(--gold2);':''}${tp?'opacity:.45;text-decoration:line-through':''}" title="${tp?'у '+esc(tp.name):''}"><span class="el" style="background:${ELEM[x.e].c}"></span>${esc(x.n)}${tp?` <span class="dot" style="display:inline-block;width:8px;height:8px;background:${tp.color}"></span>`:''}</span>`; }).join(' ')}</div>
       <p class="muted" style="font-size:12px">Зачёркнутые уже выбиты другими игроками и тебе не выпадут. Отпущенный персонаж снова становится свободным.</p>`;
@@ -1566,8 +1589,17 @@ function gameMenu(){
     <button id="gLeave" class="ghost">Выйти в главное меню</button></div>`);
   m.querySelector('#gRules').onclick = help; m.querySelector('#gSet').onclick = settingsModal;
   const c = m.querySelector('#gConcede'); if (c) c.onclick = ()=>{ if (!confirm('Точно сдаться?')) return; const pid = NET.role==='local' ? cur(G_S).id : NET.myPid; sendAct({t:'concede', as:pid}); closeModal(); };
-  m.querySelector('#gLeave').onclick = ()=>{ if (NET.role!=='client' && G_S.phase==='play' && !confirm('Выйти? Партию можно будет продолжить с главного экрана.')) return; closeModal(); try{ NET.peer && NET.peer.destroy(); }catch(e){} NET.role = null; G_S = null; home(); };
+  m.querySelector('#gLeave').onclick = ()=>{ const handed = NET.role==='host' && G_S.phase==='play' && G_S.players.some(p=>!p.bot && !p.bankrupt && !p.away && p.id!==NET.myPid);
+    if (NET.role!=='client' && G_S.phase==='play' && !confirm(handed ? 'Выйти? Игру продолжит другой игрок — он станет хостом.' : 'Выйти? Партию можно будет продолжить с главного экрана.')) return; closeModal();
+    if (handed){ hostHandOff(); clearTimeout(botTimer); NET.onUpdate = null; setTimeout(()=>{ clearTimeout(botTimer); NET.role = null; G_S = null; home(); }, 700); return; } try{ NET.peer && NET.peer.destroy(); }catch(e){} NET.role = null; G_S = null; home(); };
 }
+/* новая партия: хост — сразу новая комната с теми же людьми и ботами, иначе в главное меню */
+async function newMatch(){ closeModal(); try{ localStorage.removeItem('aniverse_game'); }catch(e){}
+  const old = G_S; clearTimeout(botTimer);
+  if (NET.role==='host'){ const bots = old.players.filter(p=>p.bot).length; G_S = newGame({maxRounds:old.maxRounds||20, roster:customRosterSrc()}); G_S.gen = NET.gen; G_S.hostPid = null;
+    NET.myPid = addPlayer(G_S, {name:myName(), token:myToken()}); for (const L of NET.links.values()) L.pid = null; for (let k=0;k<bots;k++) addPlayer(G_S, {name:['Паймон','Тевкр','Эльзер','Кэтрин','Сайрус','Ин Эр'][k%6], bot:true});
+    G_S.hostPid = NET.myPid; for (const L of NET.links.values()) L.send({t:'rehello'}); hostChanged(); lobby(); return; }
+  try{ leaveRoom(); }catch(e){} NET.role = null; G_S = null; home(); }
 function gameOver(){
   const S = G_S; if (!S.ranking) return; const st = S.stats || {hist:[], reacts:{}};
   // график состояния по кругам
@@ -1589,7 +1621,7 @@ function gameOver(){
     ['Обменов в партии', st.trades||0], ['Аукционов', st.auctions||0]];
   modal(`<h2 style="margin-top:0">Итоги партии</h2><div class="plist">${S.ranking.map((r,k)=>{ const x = playerById(r.id); return `<div class="pl ${k===0?'turn':''}"><b style="width:22px">${k+1}.</b><span class="dot" style="background:${x.color}"></span><span class="grow">${esc(r.name)}${k===0?' '+UIC('crown'):''}</span><b class="gd">${r.worth}</b></div>`; }).join('')}</div>
     ${chart}<h3>Рекорды</h3><div class="kv">${rec.map(([a,b])=>`<span class="muted">${a}</span><span>${b}</span>`).join('')}</div>
-    <p class="muted" style="font-size:13px">Состояние — мора плюс стоимость персонажей и клеток.</p>`);
+    <p class="muted" style="font-size:13px">Состояние — мора плюс стоимость персонажей и клеток.</p><div class="row"><button class="gold grow" id="goNew">Новая партия</button></div>`).querySelector('#goNew').onclick = newMatch;
 }
 
 /* ---------- дорога: крупные карточки клеток ---------- */
@@ -1653,8 +1685,8 @@ function resPanel(){
   const S = G_S; const me = (NET.role==='local' || !playerById(NET.myPid)) ? cur(S) : playerById(NET.myPid); const ec = elemCount(S, me);
   return `<details class="panel rpanel" ${wide()||resPanel.open?'open':''} ontoggle="resPanel.open=this.open"><summary><h3 style="margin:0;display:inline">Резонансы и реакции</h3></summary><h3 style="margin:8px 0 4px">Резонансы</h3><div class="muted" style="font-size:12px;margin-bottom:6px">3 персонажа одной стихии — бонус, 5 — усиленный. Прогресс: <b style="color:${me.color}">${esc(me.name)}</b></div>
     ${Object.keys(RESONANCE).map(e=>{ const n = ec[e]||0, l = resLevel(S,me,e); return `<div class="rrow ${l?'on':''}" style="--ec:${ELEM[e].c}"><span class="rbadge">${ELI(e)}${e}<b>${n}</b></span><span class="rtx"><span class="${l>=1?'good':''}">${RESONANCE[e][0]}</span><br><span class="${l===2?'good':'muted'}">5: ${RESONANCE[e][1]}</span></span></div>`; }).join('')}
-    <h3 style="margin:12px 0 4px">Реакции</h3><div class="muted" style="font-size:12px;margin-bottom:6px">Две стихии на одном баннере. Срабатывают, когда гость платит ренту.</div>
-    ${REACTIONS.map(([a,b,n,m,t])=>`<div class="rrow">${RXI(n,'rxl')||`<span class="rdots"><i style="background:${ELEM[a].c}"></i>${b==='*'?'<i class="any"></i>':`<i style="background:${ELEM[b].c}"></i>`}</span>`}<span class="rtx"><b>${n}</b> <span class="gd">×${m}</span><br><span class="muted">${t}</span></span></div>`).join('')}
+    <h3 style="margin:12px 0 4px">Реакции</h3>${hasAlch(me)?`<div class="alchn">⚗ У тебя Алхимический стол: все твои реакции сильнее на 0.2</div>`:''}<div class="muted" style="font-size:12px;margin-bottom:6px">Две стихии на одном баннере. Срабатывают, когда гость платит ренту.</div>
+    ${REACTIONS.map(([a,b,n,m,t])=>`<div class="rrow">${RXI(n,'rxl')||`<span class="rdots"><i style="background:${ELEM[a].c}"></i>${b==='*'?'<i class="any"></i>':`<i style="background:${ELEM[b].c}"></i>`}</span>`}<span class="rtx"><b>${n}</b> ${multHTML(m, me)}<br><span class="muted">${t}</span></span></div>`).join('')}
     <h3 style="margin:12px 0 4px">Созвездия</h3><div class="muted" style="font-size:12px;margin-bottom:6px">Копии одного персонажа у тебя: 2 копии — C1, 3 — C2, 4 и больше — C3.</div>
     ${[1,2,3].map(k=>`<div class="rrow"><span class="cbadge">C${k}</span><span class="rtx">${CONS[k]}</span></div>`).join('')}
     ${Object.keys(CONS_EL).map(e=>`<div class="rrow"><span class="rbadge" style="--ec:${ELEM[e].c};min-width:84px">${ELI(e)}${e}</span><span class="rtx"><span class="muted">C3:</span> ${CONS_EL[e]}</span></div>`).join('')}</details>`;
@@ -1678,7 +1710,7 @@ function cellRich(i){
   const sideLR = side==='l' || side==='r';
   const rx = d.type==='banner' ? cellReaction(S,i) : null;
   const dots = isB(i) ? '' : ownerDots(i, 0);
-  return `${cellBg(i)}<div class="cx"><div class="xh">${esc(head)}${rx?`<span class="xr" title="${rx.n}: ${rx.t}">${DEF_ART['ui:rx-'+rx.n] && !['Кристаллизация','Рассеивание'].includes(rx.n) ? RXI(rx.n,'rxc') : `<i style="background:${ELEM[rx.a].c}"></i><i style="background:${ELEM[rx.b].c}"></i>`}</span>`:''}</div>${(()=>{ const nm = d.type==='tp' ? d.n.replace('Телепорт: ','') : d.n; return `<div class="xn ${nm.length>15?'long':''}">${esc(nm)}</div>`; })()}${minis&&!sideLR?`<div class="xm">${minis}</div>`:''}<div class="xf">${!isB(i)&&st.owner?`<span class="xo" style="background:${playerById(st.owner).color}"></span>`:''}${minis&&sideLR?`<span class="xm in">${minis}</span>`:''}${val}</div></div>`;
+  return `${cellBg(i)}<div class="cx"><div class="xh">${esc(head)}${rx?`<span class="xr ${hasAlch(playerById(rx.o))?'boost':''}" title="${rx.n}: ${rx.t}">${DEF_ART['ui:rx-'+rx.n] && !['Кристаллизация','Рассеивание'].includes(rx.n) ? RXI(rx.n,'rxc') : `<i style="background:${ELEM[rx.a].c}"></i><i style="background:${ELEM[rx.b].c}"></i>`}<em class="xrm">×${hasAlch(playerById(rx.o))?Math.round((rx.m+0.2)*10)/10:rx.m}</em></span>`:''}</div>${(()=>{ const nm = d.type==='tp' ? d.n.replace('Телепорт: ','') : d.n; return `<div class="xn ${nm.length>15?'long':''}">${esc(nm)}</div>`; })()}${minis&&!sideLR?`<div class="xm">${minis}</div>`:''}<div class="xf">${!isB(i)&&st.owner?`<span class="xo" style="background:${playerById(st.owner).color}"></span>`:''}${minis&&sideLR?`<span class="xm in">${minis}</span>`:''}${val}</div></div>`;
 }
 window.addEventListener('resize', fitBoard);
 function roadFocus(pos, key){
@@ -1774,7 +1806,7 @@ function showReact(r){
   const ca = ELEM[r.a]?ELEM[r.a].c:'#fff', cb = ELEM[r.b]?ELEM[r.b].c:'#fff';
   const host = (wide() && $('#board .center')) || document.body;
   const o = document.createElement('div'); o.className = 'react'; o.style.setProperty('--ca', ca); o.style.setProperty('--cb', cb);
-  o.innerHTML = `<div class="rring"></div><div class="rring r2"></div>${DEF_ART['ui:rx-'+r.n]?`<div class="rico">${RXI(r.n,'rxp')}</div>`:''}<div class="rname">${esc(r.n)}!</div><div class="rsub">${esc(r.txt||'')}</div>`;
+  o.innerHTML = `<div class="rring"></div><div class="rring r2"></div>${DEF_ART['ui:rx-'+r.n]?`<div class="rico">${RXI(r.n,'rxp')}</div>`:''}<div class="rname">${esc(r.n)}!</div>${r.m?`<div class="rmul ${r.boost?'boost':''}">×${r.m}${r.boost?' ⚗':''}</div>`:''}<div class="rsub">${esc(r.txt||'')}</div>`;
   if (host===document.body){ o.style.position = 'fixed'; o.style.top = '38%'; o.style.zIndex = 240; } host.appendChild(o); setTimeout(()=>o.remove(), 2600);
   const cell = document.querySelector(`.board [data-cell="${r.cell}"]`); if (cell){ cell.classList.add('zap'); }
 }
