@@ -669,7 +669,7 @@ function startGame(S){
 
 /* ---------- ходы ---------- */
 function beginTurn(S){
-  const p = cur(S); S.doubles = 0; S.anemoUsed = 0; S.forgeUsed = false; S.stage = p.jail ? 'jail' : 'roll'; S.pending = null;
+  const p = cur(S); S.doubles = 0; S.anemoUsed = 0; S.forgeUsed = false; S.remotePulled = false; S.stage = p.jail ? 'jail' : 'roll'; S.pending = null;
   const el = resLevel(S, p, 'Электро'); if (el){ p.mora += el===2 ? 60 : 30; }
   if (p.burn){ const b = p.burn; p.burn = null; const to = S.players.find(x=>x.id===b.to); if (to && !to.bankrupt){ log(S, `${p.name} догорает (Горение): −${b.amt} в пользу ${to.name}.`); pay(S, p, to, b.amt); if (p.bankrupt){ if (S.phase==='play') nextTurn(S); return; } } }
   if (p.frozen){ p.frozen = 0; S.stage = 'end'; log(S, `${p.name} заморожен и пропускает ход.`); }
@@ -841,8 +841,9 @@ function act(S, pid, a){
     if (!poolFor(S,p,d.reg).length) return {err:'Все персонажи региона разобраны'};
     if (a.t==='freePull'){ if (!p.freePulls) return {err:'Нет бесплатных молитв'}; p.freePulls--; doPull(S, p, i, true); return {ok:1}; }
     if (!ownsRegion(S, p, d.reg)) return {err:'Молиться издалека можно, только если весь регион ваш'};
+    if (S.remotePulled) return {err:'Молиться издалека можно один раз за ход'};
     const cost = pullCost(S, p, i); if (p.mora < cost) return {err:'Не хватает моры'};
-    p.mora -= cost; doPull(S, p, i); return {ok:1};
+    p.mora -= cost; S.remotePulled = true; doPull(S, p, i); return {ok:1};
   }
   if (a.t==='end'){
     if (S.pending) { S.pending = null; }
@@ -1044,7 +1045,7 @@ function botStep(S){
     // выкуп заложенного
     const m = S.cells.findIndex((c,j)=>isMort(S,j,p.id) && p.mora - mortStored(S,j,p.id)*1.1 > reserve*2); if (m>=0) return {t:'unmortgage', cell:m};
     // молитвы на полных регионах
-    for (const reg in REG_CELLS){ if (!ownsRegion(S,p,reg)) continue; const opts = REG_CELLS[reg].filter(i=>canPullAt(S,p,i)).sort((a,b)=>S.cells[a].chars.length-S.cells[b].chars.length);
+    if (!S.remotePulled) for (const reg in REG_CELLS){ if (!ownsRegion(S,p,reg)) continue; const opts = REG_CELLS[reg].filter(i=>canPullAt(S,p,i)).sort((a,b)=>S.cells[a].chars.length-S.cells[b].chars.length);
       if (opts.length && p.mora - pullCost(S,p,opts[0]) > reserve*1.5) return {t:'pullAt', cell:opts[0]}; }
     return {t:'end'};
   }
@@ -1529,9 +1530,9 @@ function cellInfo(i){
     const me = viewer(), mine = stakeOf(S,i,me.id);
     if (mine.length && !me.bankrupt && S.phase==='play'){
       const full = ownsRegion(S, me, d.reg), cost = pullCost(S,me,i), can = myNow && me.id===p.id && canPullAt(S,me,i);
-      body += `<div class="row" style="flex-wrap:wrap;margin-top:12px">${can ? (full?`<button class="gold" data-ca="pullAt">${UIC('fate')} Молитва за ${cost}</button>`:'') + (me.freePulls?`<button class="gold" data-ca="freePull">${UIC('fate2')} Бесплатная молитва</button>`:'') : ''}
+      body += `<div class="row" style="flex-wrap:wrap;margin-top:12px">${can ? (full?`<button class="gold" data-ca="pullAt" ${S.remotePulled?'disabled':''}>${UIC('fate')} Молитва за ${cost}${S.remotePulled?' (уже был в этот ход)':''}</button>`:'') + (me.freePulls?`<button class="gold" data-ca="freePull">${UIC('fate2')} Бесплатная молитва</button>`:'') : ''}
         ${!isMort(S,i,me.id)?`<button data-ca="sell">Отпустить своего персонажа (+${Math.round(d.pull/2)})</button><button data-ca="mortgage">Заложить долю (+${mortValue(S,i,me.id)})</button>`:`<button data-ca="unmortgage">Выкупить долю (−${Math.round(mortStored(S,i,me.id)*1.1)})</button>`}</div>
-        <p class="muted" style="font-size:12px">Заложить, выкупить или отпустить можно в любой момент, даже не в свой ход. Заложенная доля не приносит ренту.${!full?' Молиться издалека можно, когда у тебя есть персонаж на каждом баннере региона.':''}</p>`; }
+        <p class="muted" style="font-size:12px">Заложить, выкупить или отпустить можно в любой момент, даже не в свой ход. Заложенная доля не приносит ренту.${!full?' Молиться издалека можно, когда у тебя есть персонаж на каждом баннере региона, — один раз за ход.':''}</p>`; }
   } else if (d.type==='tp'){
     body = `<p>Телепорт — клетка-событие. Встал на него — тебя сразу переносит на случайный баннер региона <b>${REGIONS[d.reg].n}</b> (${REG_CELLS[d.reg].map(j=>esc(CELLS[j].n)).join(', ')}), и там всё срабатывает как обычно: молитва или рента. Купить телепорт нельзя.</p>`;
   } else if (d.type==='util'){
