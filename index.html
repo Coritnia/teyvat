@@ -287,6 +287,33 @@ input,select{font:inherit;color:var(--ink);background:#0c1333;border:1px solid v
 .xr.boost .xrm{color:#0b3d2e;background:#7ff0c8;border-radius:4px;padding:0 2px;box-shadow:0 0 6px #7ff0c8}
 .rmul{position:absolute;left:50%;top:clamp(26px,3vw,42px);transform:translateX(-50%);font-size:clamp(18px,1.8vw,26px);font-weight:700;color:var(--gold2);text-shadow:0 2px 8px #000;animation:rfade 2.5s forwards}
 .rmul.boost{color:#7ff0c8;text-shadow:0 0 12px rgba(127,240,200,.9),0 2px 6px #000}
+.tchip{border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;color:#10142b;background:var(--tc);border:none;min-height:0}
+.tchip.sm2{display:inline-block;padding:1px 7px;font-size:10.5px;vertical-align:1px}
+
+@media (min-width:1000px){
+.gb .board .center{justify-content:flex-start;align-items:stretch;padding:calc(var(--u)*1.2) calc(var(--u)*1.6);gap:0;overflow:hidden}
+.gb .board .center .logo{font-size:calc(var(--u)*2.6)!important;text-align:center;line-height:1}
+.gb .cdice{justify-content:center;margin:calc(var(--u)*1.2) 0 calc(var(--u)*.6)!important}
+.gb .ctext{text-align:center}
+.gb .cardbox{align-self:center}
+.cbox h3{display:block!important;font-size:14px}
+.ctop{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*3);margin-top:calc(var(--u)*.6)}
+.cleft{display:flex;flex-direction:column;align-items:center;flex:none}
+.cleft .ctext{white-space:nowrap}
+.cacts{margin:0;width:min(46%,380px);text-align:left;background:rgba(8,12,34,.72);font-size:14px;max-height:calc(var(--u)*30);overflow:auto}
+.cacts .row button{font-size:14px}
+.gb .cdice{margin-bottom:calc(var(--u)*1.6)!important}
+.cbox{flex:1;min-height:0;display:grid;grid-template-columns:1fr;gap:calc(var(--u)*1.2);margin-top:calc(var(--u)*1.4);text-align:left}
+.cbox.two{grid-template-columns:1fr 1fr}
+.cbox .panel{margin:0;display:flex;flex-direction:column;min-height:0;background:rgba(8,12,34,.72);backdrop-filter:blur(2px)}
+.cbox .log{flex:1;max-height:none;min-height:0;font-size:13px}
+.cbox .log div{padding:3px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.cbox .chat{margin:0}.cbox .chl{flex:1;max-height:none}
+#app.g .gc2{display:block!important;overflow:auto;min-height:0}
+#app.g .gc2 .panel{display:block;flex:none}
+.gc2 .rpanel{margin-top:0}
+}
+.debt{border:1px solid rgba(239,122,90,.5);background:rgba(239,122,90,.08);border-radius:12px;padding:10px 12px}
 /* настройки */
 .srow{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:15px}.srow input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:#e9c46a}.srow input[type=range]{flex:1}
 /* предпросмотр обмена */
@@ -595,16 +622,25 @@ function isMort(S, i, pid){ return !!(S.cells[i].mort && S.cells[i].mort[pid]); 
 function mortValue(S, i, pid){ const d = CELLS[i]; if (!isB(i)) return Math.round(d.price/2); const n = stakeOf(S,i,pid).length; return Math.max(Math.round(d.price/2), Math.round(n*d.pull/2)); }
 function mortStored(S, i, pid){ const v = S.cells[i].mort[pid]; return typeof v==='number' ? v : Math.round(CELLS[i].price/2); }
 function charCount(S, p){ return S.cells.reduce((n,c)=>n + c.chars.filter(x=>x.o===p.id).length, 0); }
-function elemCount(S, p){ const m = {}; S.cells.forEach(c=>{ for (const x of c.chars) if (x.o===p.id){ const e = charOf(S,x.id).e; m[e] = (m[e]||0)+1; } }); return m; }
+/* ---------- команды ---------- */
+const TEAM_COL = ['#ff8a5c','#5cc8ff','#b98bff'], TEAM_N = ['Пламя','Волна','Гроза'];
+function teamOf(S, pid){ if (!S.teams) return null; const p = S.players.find(x=>x.id===pid); return p ? p.team : null; }
+function allies(S, a, b){ return !!S.teams && a!=null && b!=null && (a===b || teamOf(S,a)===teamOf(S,b)); }
+function mates(S, p){ return S.teams ? S.players.filter(x=>x.team===p.team && !x.bankrupt).map(x=>x.id) : [p.id]; }
+function aliveTeams(S){ return [...new Set(alive(S).map(p=>p.team))]; }
+function autoTeams(S){ const n = S.players.length, k = Math.max(2, Math.ceil(n/2)); const cnt = Array(k).fill(0);
+  S.players.forEach(p=>{ if (p.team!=null && p.team<k && cnt[p.team]<2) cnt[p.team]++; else p.team = null; });
+  S.players.forEach(p=>{ if (p.team==null){ const t = cnt.findIndex(c=>c<2); p.team = t<0 ? 0 : t; cnt[p.team]++; } }); }
+function elemCount(S, p){ const m = {}; const ms = mates(S, p); S.cells.forEach(c=>{ for (const x of c.chars) if (ms.includes(x.o)){ const e = charOf(S,x.id).e; m[e] = (m[e]||0)+1; } }); return m; }
 function hasRes(S, p, e){ return (elemCount(S,p)[e]||0) >= RES_NEED; }
 function resLevel(S, p, e){ const n = elemCount(S,p)[e]||0; return n>=RES_MAX ? 2 : n>=RES_NEED ? 1 : 0; }
-function ownsRegion(S, p, reg){ return REG_CELLS[reg].every(i=>hasStake(S, i, p.id)); }
+function ownsRegion(S, p, reg){ const ms = mates(S, p); return REG_CELLS[reg].every(i=>ms.some(m=>hasStake(S, i, m))); }
 function takenBy(S, id){ for (const c of S.cells) for (const x of c.chars) if (x.id===id) return x.o; return null; }
 /* кого игрок ещё может выбить в регионе: свободных и своих (повтор) */
 function poolFor(S, p, reg){ return Object.values(S.roster).filter(x=>(x.reg===reg || (x.reg==='teyvat' && (reg!=='archon' || x.r===5))) && (takenBy(S, x.id)==null || takenBy(S, x.id)===p.id)); }
 function cellReaction(S, i, pid){
   if (pid==null){ let best = null; for (const h of holders(S,i)){ const r = cellReaction(S, i, h); if (r && (!best || r.m>best.m)) best = r; } return best; }
-  const els = new Set(stakeOf(S,i,pid).map(x=>charOf(S,x.id).e)); let best = null;
+  const pp = S.players.find(x=>x.id===pid); const ms = pp ? mates(S, pp) : [pid]; const els = new Set(S.cells[i].chars.filter(x=>ms.includes(x.o)).map(x=>charOf(S,x.id).e)); let best = null;
   for (const [a,b,n,m,t] of REACTIONS){ const other = b==='*' ? [...els].find(x=>REACT_ELS.includes(x)) : (els.has(b) ? b : null); if (els.has(a) && other && (!best || m>best.m)) best = {n, m, a, b:other, t, o:pid}; }
   return best;
 }
@@ -638,7 +674,7 @@ const RENT_CAP = 3000;
 /* все доли ренты, которые заплатит payer (null — посторонний) на клетке i; общий потолок RENT_CAP */
 function rentShares(S, i, payerId, diceSum){
   const ids = isB(i) ? holders(S,i) : (S.cells[i].owner ? [S.cells[i].owner] : []);
-  let sh = ids.filter(id=>id!==payerId).map(id=>({o:id, r:rentFor(S,i,id,diceSum)})).filter(x=>x.r>0);
+  let sh = ids.filter(id=>id!==payerId && !allies(S, id, payerId)).map(id=>({o:id, r:rentFor(S,i,id,diceSum)})).filter(x=>x.r>0);
   const tot = sh.reduce((a,x)=>a+x.r, 0); const k = tot>RENT_CAP ? RENT_CAP/tot : 1;
   sh.forEach(x=>x.r = Math.round(x.r*k)); return sh;
 }
@@ -671,6 +707,7 @@ function addPlayer(S, o){
   return id;
 }
 function startGame(S){
+  if (S.teams) autoTeams(S); else S.players.forEach(p=>{ p.team = null; });
   S.phase = 'play'; S.players.forEach(p=>{ p.mora = S.startMora; }); S.turn = 0; S.stage = 'roll'; S.round = S.round||1; S.stats = null; stats(S).hist.push(Object.assign({r:0}, ...S.players.map(p=>({[p.id]:S.startMora}))));
   log(S, 'Партия началась! Первым ходит '+S.players[0].name+'.'); beginTurn(S);
 }
@@ -683,8 +720,13 @@ function beginTurn(S){
   if (p.frozen){ p.frozen = 0; S.stage = 'end'; log(S, `${p.name} заморожен и пропускает ход.`); }
 }
 function gain(S, p, n){ p.mora += n; }
+/* сколько игрок может собрать, продав и заложив всё */
+function raisable(S, p){ const C = JSON.parse(JSON.stringify(S)); const q = C.players.find(x=>x.id===p.id); const m0 = q.mora; const lg = C.log; C.log = []; liquidate(C, q, 1e12); return q.mora - m0; }
 function pay(S, p, to, n){
   n = Math.round(n); if (n<=0) return true;
+  /* ручной режим: долг, который игрок гасит сам в свой ход */
+  if (p.mora < n && p.manual && !p.bot && !p.away && cur(S)===p && p.mora + raisable(S, p) >= n){
+    p.mora -= n; if (to) to.mora += n; log(S, `${p.name} не хватает моры — долг ${-p.mora}. Нужно заложить или отпустить что-то.`); return true; }
   if (p.mora < n) liquidate(S, p, n);
   if (p.mora < n){ // банкротство
     const got = Math.max(0, p.mora); if (to) to.mora += got; p.mora = 0; bankrupt(S, p, to); return false;
@@ -701,7 +743,7 @@ function liquidate(S, p, need){
 function bankrupt(S, p, to){
   p.bankrupt = true; log(S, `${p.name} — банкрот! Его персонажи и клетки освобождаются.`);
   S.cells.forEach(c=>{ c.chars = c.chars.filter(x=>x.o!==p.id); delete c.mort[p.id]; delete c.cat[p.id]; if (c.grow) delete c.grow[p.id]; if (c.owner===p.id){ c.owner = null; } });
-  if (alive(S).length<=1 || !alive(S).some(x=>!x.bot && !x.away)){ if (alive(S).length>1) log(S, 'Живых игроков не осталось — партия завершается.'); endGame(S); }
+  if (alive(S).length<=1 || (S.teams && aliveTeams(S).length<=1) || (S.players.some(x=>!x.bot) && !alive(S).some(x=>!x.bot && !x.away))){ if (alive(S).length>1) log(S, 'Живых игроков не осталось — партия завершается.'); endGame(S); }
 }
 /* статистика для итогов: состояние каждого игрока по кругам, рекорды */
 function stats(S){ return S.stats || (S.stats = {hist:[], maxRent:null, reacts:{}, trades:0, auctions:0}); }
@@ -709,6 +751,9 @@ function snapStats(S){ const st = stats(S); const row = {r:S.round-1}; for (cons
 function endGame(S){
   snapStats(S); S.phase = 'over'; const ranked = S.players.slice().sort((a,b)=>(a.bankrupt-b.bankrupt) || netWorth(S,b)-netWorth(S,a));
   S.winner = ranked[0].id; S.ranking = ranked.map(p=>({id:p.id, name:p.name, worth:p.bankrupt?0:netWorth(S,p)}));
+  if (S.teams){ const tw = {}; S.ranking.forEach(r=>{ const t = S.players.find(x=>x.id===r.id).team; tw[t] = (tw[t]||0) + r.worth; });
+    S.teamRanking = Object.keys(tw).map(t=>({team:+t, worth:Math.round(tw[t]), members:S.players.filter(x=>x.team===+t).map(x=>x.name)})).sort((a,b)=>b.worth-a.worth);
+    log(S, `Победила команда «${TEAM_N[S.teamRanking[0].team]}» (${S.teamRanking[0].members.join(' и ')})!`); }
   log(S, `Игра окончена. Победитель: ${ranked[0].name}!`);
 }
 function toJail(S, p){ p.pos = JAIL; p.jail = 1; S.doubles = 0; S.stage = 'end'; log(S, `${p.name} отправляется в крепость Меропид.`); }
@@ -804,6 +849,9 @@ function act(S, pid, a){
   if (a.t==='concede'){ const q = S.players.find(x=>x.id===pid); if (!q || q.bankrupt) return {err:'—'}; log(S, `${q.name} сдаётся.`); const wasTurn = q===p; bankrupt(S, q, null); if (wasTurn && S.phase==='play') nextTurn(S); return {ok:1}; }
   const q = S.players.find(x=>x.id===pid);
   if (q && !q.bankrupt && ['mortgage','unmortgage','sell','tradeAccept','tradeDecline','tradeCancel'].includes(a.t)) return manage(S, q, a);
+  if (a.t==='setManual'){ if (q) q.manual = !!a.v; return {ok:1}; }
+  if (a.t==='autoPay'){ if (!q || q.mora>=0) return {err:'Долга нет'}; liquidate(S, q, 0); if (q.mora<0){ const w = q===p; q.mora = 0; bankrupt(S, q, null); if (w && S.phase==='play') nextTurn(S); } else log(S, `${q.name} гасит долг автоматически.`); return {ok:1}; }
+  if (a.t==='declareBankrupt'){ if (!q || q.bankrupt) return {err:'—'}; log(S, `${q.name} объявляет банкротство.`); const w = q===p; q.mora = 0; bankrupt(S, q, null); if (w && S.phase==='play') nextTurn(S); return {ok:1}; }
   if (a.t==='bid'){ if (!q || q.bankrupt) return {err:'—'}; return auctionBid(S, q, a.amt); }
   if (a.t==='auctionClose') return auctionClose(S, !!a.force);
   if (S.stage==='auction') return {err:'Идёт аукцион'};
@@ -844,7 +892,7 @@ function act(S, pid, a){
   if (a.t==='pullAt' || a.t==='freePull'){
     const i = a.cell, d = CELLS[i], c = S.cells[i];
     if (S.stage!=='act' && S.stage!=='end') return {err:'Сначала завершите бросок'};
-    if (!d || d.type!=='banner' || !hasStake(S,i,p.id)) return {err:'У вас нет персонажей на этом баннере'};
+    if (!d || d.type!=='banner' || !mates(S,p).some(m=>hasStake(S,i,m))) return {err:'У вашей команды нет персонажей на этом баннере'};
     if (isMort(S,i,p.id)) return {err:'Ваша доля заложена'}; if (c.chars.length>=MAX_CHARS) return {err:'На баннере уже 5 персонажей'};
     if (!poolFor(S,p,d.reg).length) return {err:'Все персонажи региона разобраны'};
     if (a.t==='freePull'){ if (!p.freePulls) return {err:'Нет бесплатных молитв'}; p.freePulls--; doPull(S, p, i, true); return {ok:1}; }
@@ -853,6 +901,7 @@ function act(S, pid, a){
     const cost = pullCost(S, p, i); if (p.mora < cost) return {err:'Не хватает моры'};
     p.mora -= cost; S.remotePulled = true; doPull(S, p, i); return {ok:1};
   }
+  if ((a.t==='end' || a.t==='roll' || a.t==='buy' || a.t==='pullOwn' || a.t==='pullHere' || a.t==='pullAt') && p.mora < 0) return {err:'Сначала погаси долг: заложи доли или отпусти персонажей'};
   if (a.t==='end'){
     if (S.pending) { S.pending = null; }
     if (S.stage==='act' || S.stage==='end'){
@@ -927,14 +976,14 @@ function botFindTrade(S, p){
   const okChar = (id, o)=>!S.cells.some((c,i)=>c.chars.some(x=>x.id===id && x.o===o) && isMort(S,i,o));
   S.cells.forEach(c=>c.chars.forEach(x=>{ const L = x.o===p.id ? mine : theirs; if (!L.some(y=>y.id===x.id && y.o===x.o) && okChar(x.id, x.o)) L.push({id:x.id, o:x.o}); }));
   let best = null;
-  for (const X of theirs){ const Q = S.players.find(y=>y.id===X.o); if (!Q || Q.bankrupt) continue;
+  for (const X of theirs){ const Q = S.players.find(y=>y.id===X.o); if (!Q || Q.bankrupt || allies(S,p.id,Q.id)) continue;
     for (const Y of mine){ const t = {from:p.id, to:Q.id, give:{chars:[Y.id]}, get:{chars:[X.id]}};
       const dp = tradeDelta(S,t,p.id), dq = tradeDelta(S,t,Q.id);
       if (dp >= 200 && dq >= ((Q.bot||Q.away) ? 15 : 0)){ const sc = dp + Math.min(dq, 200)*0.3; if (!best || sc>best.sc) best = {t, sc}; } } }
   if (best) return best.t;
   if (Math.random() < 0.5) return null;              // за мору — реже
   const reserve = 150 + S.round*8;
-  for (const X of theirs){ const Q = S.players.find(y=>y.id===X.o); if (!Q || Q.bankrupt) continue;
+  for (const X of theirs){ const Q = S.players.find(y=>y.id===X.o); if (!Q || Q.bankrupt || allies(S,p.id,Q.id)) continue;
     const t0 = {from:p.id, to:Q.id, give:{}, get:{chars:[X.id]}}; const dp = tradeDelta(S,t0,p.id), loss = -tradeDelta(S,t0,Q.id);
     const m = Math.round((Math.max(0, loss) + 40)/10)*10; if (dp - m >= 200 && p.mora - m > reserve){ const t = {from:p.id, to:Q.id, give:{mora:m}, get:{chars:[X.id]}}; const sc = dp - m; if (!best || sc>best.sc) best = {t, sc}; } }
   return best ? best.t : null;
@@ -948,6 +997,8 @@ function tradeOffer(S, p, pid, a){
   const get = {mora:Math.round(a.get&&a.get.mora||0), chars:(a.get&&a.get.chars)||[], cells:(a.get&&a.get.cells)||[]};
   if (!give.mora && !give.chars.length && !give.cells.length && !get.mora && !get.chars.length && !get.cells.length) return {err:'Пустое предложение'};
   const e = tradeValid(S, p, give) || tradeValid(S, to, get); if (e) return {err:e};
+  if (allies(S, p.id, to.id)){ if (give.chars.length || give.cells.length || get.mora || get.chars.length || get.cells.length || !give.mora) return {err:'Напарнику можно только передать мору'};
+    p.mora -= give.mora; to.mora += give.mora; log(S, `${p.name} передаёт напарнику ${to.name} ${give.mora} моры.`); S.lastGift = {from:p.id, to:to.id, amt:give.mora, seq:S.seq+1}; return {ok:1}; }
   S.trade = {from:p.id, to:to.id, give, get, seq:(S.seq||0)+1};
   log(S, `${p.name} предлагает ${to.name} обмен: отдаёт ${tradeDesc(S,give)} — просит ${tradeDesc(S,get)}.`);
   S.trade.at = Date.now();
@@ -1035,6 +1086,7 @@ function nextTurn(S){
 
 /* ---------- бот ---------- */
 function botStep(S){
+  if (cur(S).mora < 0) return {t:'autoPay'};
   const p = cur(S); if (S.phase!=='play') return null;
   const reserve = 80 + S.round*5;
   if (S.stage==='jail'){ if (p.jailCards) return {t:'cardJail'}; if ((p.mora>350 || hasRes(S,p,'Крио')) && S.round>2) return {t:'payJail'}; return {t:'rollJail'}; }
@@ -1048,6 +1100,8 @@ function botStep(S){
   if (S.stage==='auction'){ let k = 0; while (auctionBotBids(S) && k<200) k++; return {t:'auctionClose', force:true}; }
   if (S.trade && S.trade.from===p.id) return (Date.now() - (S.trade.at||0) > 30000) ? {t:'tradeCancel'} : {t:'wait'};
   if (S.stage==='act' || S.stage==='end'){
+    if (S.teams && S.botGiftTurn !== S.turnNo){ S.botGiftTurn = S.turnNo; const mate = alive(S).find(x=>x.id!==p.id && x.team===p.team); const res = 150 + S.round*8;
+      if (mate && mate.mora < 120 && p.mora > res*2 + 200) return {t:'tradeOffer', to:mate.id, give:{mora:Math.round(Math.min(p.mora-res*2, 300)/10)*10}, get:{}}; }
     if (S.botTradeTurn !== S.turnNo && alive(S).length>1){ S.botTradeTurn = S.turnNo; if (Math.random() < 0.12){ const t = botFindTrade(S, p); if (t) return {t:'tradeOffer', to:t.to, give:t.give, get:t.get}; } }
     if (p.freePulls){ const i = S.cells.findIndex((c,j)=>hasStake(S,j,p.id) && isB(j) && canPullAt(S,p,j)); if (i>=0) return {t:'freePull', cell:i}; }
     // выкуп заложенного
@@ -1060,7 +1114,7 @@ function botStep(S){
   return null;
 }
 
-if (typeof module!=='undefined') module.exports = {CONS, CONS_EL, CONS_VAL, consLevel, copies, c3On, NC, SIDE, auctionBotBids, tradePreview, tradeDelta, botFindTrade, simulateTrade, mortValue, mortStored, tradeValue, migrateState, resLevel, rentShares, rentFor, holders, stakeOf, hasStake, isMort, poolFor, takenBy, canPullAt, isB, newGame, addPlayer, startGame, act, botStep, rentOf, netWorth, CELLS, REG_CELLS, ownsRegion, cellReaction, elemCount, hasRes, pullCost, charOf, DEFAULT_ROSTER, buildRoster, RESONANCE, REACTIONS, ELEM, REGIONS, alive, cur};
+if (typeof module!=='undefined') module.exports = {raisable, TEAM_COL, TEAM_N, teamOf, allies, mates, autoTeams, CONS, CONS_EL, CONS_VAL, consLevel, copies, c3On, NC, SIDE, auctionBotBids, tradePreview, tradeDelta, botFindTrade, simulateTrade, mortValue, mortStored, tradeValue, migrateState, resLevel, rentShares, rentFor, holders, stakeOf, hasStake, isMort, poolFor, takenBy, canPullAt, isB, newGame, addPlayer, startGame, act, botStep, rentOf, netWorth, CELLS, REG_CELLS, ownsRegion, cellReaction, elemCount, hasRes, pullCost, charOf, DEFAULT_ROSTER, buildRoster, RESONANCE, REACTIONS, ELEM, REGIONS, alive, cur};
 
 /* ===================== ANIVERSE: сеть ===================== */
 /* Хост держит игру. Связь браузер↔браузер через PeerJS (нужен интернет),
@@ -1372,21 +1426,26 @@ function lobby(){
   mount(`<h2>${NET.role==='local'?'Партия на одном устройстве':'Комната'}</h2>
     ${NET.role!=='local'?`<div class="panel"><div class="muted" style="text-align:center;font-size:13px">Код комнаты</div><div class="code">${esc(NET.code||'')}</div><div class="muted" style="text-align:center;font-size:12.5px">${host?'Отправь код друзьям: «Войти по коду» в их Aniverse.':'Ждём, пока хост начнёт игру.'}</div><div class="muted" style="text-align:center;font-size:12px" id="netStatus">${esc(NET.status)}</div></div>`:''}
     <h3>Игроки (${S.players.length}/6)</h3>
-    <div class="plist">${S.players.map(p=>`<div class="pl"><span class="dot" style="background:${p.color}"></span><span class="grow">${esc(p.name)}${p.id===me?' <span class="muted">(ты)</span>':''}${p.bot?' <span class="chip">бот</span>':''}${p.away?' <span class="chip">не в сети</span>':''}</span>${host && p.id!==me?`<button class="sm ghost" data-kick="${p.id}">Убрать</button>`:''}</div>`).join('')}</div>
+    <div class="plist">${S.players.map(p=>`<div class="pl"><span class="dot" style="background:${p.color}"></span><span class="grow">${esc(p.name)}${p.id===me?' <span class="muted">(ты)</span>':''}${p.bot?' <span class="chip">бот</span>':''}${p.away?' <span class="chip">не в сети</span>':''}</span>${S.teams?`<button class="sm tchip" ${host?`data-team="${p.id}"`:'disabled'} style="--tc:${TEAM_COL[p.team||0]}">${TEAM_N[p.team||0]}</button>`:''}${host && p.id!==me?`<button class="sm ghost" data-kick="${p.id}">Убрать</button>`:''}</div>`).join('')}</div>
     ${host?`<div class="row" style="margin-top:8px;flex-wrap:wrap">${NET.role==='local'?'<button class="sm" id="addHum">+ Игрок</button>':''}<button class="sm" id="addBot">+ Бот</button></div>
     <div class="panel"><h3 style="margin-top:0">Правила партии</h3>
+      <label class="muted" style="font-size:13px">Режим</label>
+      <div class="tabs"><button class="${!S.teams?'on':''}" data-tm="0">Каждый сам за себя</button><button class="${S.teams?'on':''}" data-tm="1">Команды по 2</button></div>
+      ${S.teams?`<p class="muted" style="font-size:12.5px;margin:6px 0 8px">Напарники не платят друг другу ренту, резонансы, реакции и полные регионы считаются на двоих, мору можно передавать напарнику. Нажми на название команды у игрока, чтобы сменить её. ${S.players.length<4?'<b class="bad">Нужно минимум 4 игрока.</b>':''}</p>`:''}
       <label class="muted" style="font-size:13px">Длительность</label>
       <div class="tabs">${[[12,'12 кругов · ~30 мин'],[20,'20 кругов · ~50 мин'],[30,'30 кругов'],[0,'До банкротства']].map(([v,t])=>`<button class="${S.maxRounds===v?'on':''}" data-mr="${v}">${t}</button>`).join('')}</div>
       <label class="muted" style="font-size:13px;margin-top:8px;display:block">Стартовая мора</label>
       <div class="tabs">${[1000,1500,2000].map(v=>`<button class="${S.startMora===v?'on':''}" data-sm="${v}">${v}</button>`).join('')}</div>
     </div>
-    <div class="row"><button class="gold grow" id="start" ${S.players.length<2?'disabled':''}>Начать игру</button></div>`:''}
+    <div class="row"><button class="gold grow" id="start" ${S.players.length<(S.teams?4:2)?'disabled':''}>Начать игру</button></div>`:''}
     <div class="row" style="margin-top:10px"><button class="ghost grow" id="leave">Выйти</button></div>`);
   if (host){
-    const ab = $('#addBot'); ab.onclick = ()=>{ if (S.players.length>=6) return; const names = ['Паймон','Тевкр','Эльзер','Кэтрин','Сайрус','Ин Эр']; addPlayer(S, {name:names.find(n=>!S.players.some(p=>p.name===n))||'Бот', bot:true}); hostChanged(); lobby(); };
+    const ab = $('#addBot'); ab.onclick = ()=>{ if (S.players.length>=6) return; const names = ['Паймон','Тевкр','Эльзер','Кэтрин','Сайрус','Ин Эр']; addPlayer(S, {name:names.find(n=>!S.players.some(p=>p.name===n))||'Бот', bot:true}); if (S.teams) autoTeams(S); hostChanged(); lobby(); };
     const ah = $('#addHum'); if (ah) ah.onclick = ()=>{ const m = modal(`<h3 style="margin-top:0">Новый игрок</h3><input id="hn" maxlength="16" placeholder="Имя"><div class="row" style="margin-top:10px"><button class="gold grow" id="hAdd">Добавить</button></div>`); m.querySelector('#hAdd').onclick = ()=>{ const n = m.querySelector('#hn').value.trim(); if (!n) return; addPlayer(S, {name:n}); closeModal(); hostChanged(); lobby(); }; };
     $$('[data-kick]').forEach(b=>b.onclick=()=>{ S.players = S.players.filter(p=>p.id!==b.dataset.kick); S.players.forEach((p,i)=>p.color = ['#ff6b6b','#4dabf7','#69db7c','#ffd43b','#da77f2','#ff922b'][i]); hostChanged(); lobby(); });
     $$('[data-mr]').forEach(b=>b.onclick=()=>{ S.maxRounds = +b.dataset.mr; hostChanged(); lobby(); });
+    $$('[data-tm]').forEach(b=>b.onclick=()=>{ S.teams = b.dataset.tm==='1'; if (S.teams) autoTeams(S); hostChanged(); lobby(); });
+    $$('[data-team]').forEach(b=>b.onclick=()=>{ const p = S.players.find(x=>x.id===b.dataset.team); const k = Math.max(2, Math.ceil(S.players.length/2)); p.team = ((p.team||0)+1)%k; hostChanged(); lobby(); });
     $$('[data-sm]').forEach(b=>b.onclick=()=>{ S.startMora = +b.dataset.sm; hostChanged(); lobby(); });
     $('#start').onclick = ()=>{ startGame(S); hostChanged(); game(); };
   }
@@ -1415,16 +1474,17 @@ function game(){
   const dice = `<div class="dice"><div class="die" id="d0">${S.dice[0]||'–'}</div><div class="die" id="d1">${S.dice[1]||'–'}</div></div>`;
   const card = S.card && S.card.seq >= S.seq-3 ? `<div class="cardbox">${esc(S.card.t)}</div>` : '';
   const turnText = S.phase==='over' ? `Победитель: <b class="gd">${esc(playerById(S.winner).name)}</b>` : `Ход: <b style="color:${p.color}">${esc(p.name)}</b> · круг ${S.round}${S.maxRounds?'/'+S.maxRounds:''}`;
+  const W = wide(); LAST_W = W; setTimeout(syncManual, 0);
   mount(`<div class="gw"><div class="gs"><div class="status">${cubeHTML(S.dice[0],'sm',0)}${cubeHTML(S.dice[1],'sm',1)}${S.dice[2]?cubeHTML(S.dice[2],'sm forge',2):''}<div class="stx">${turnText}${S.card && S.card.seq >= S.seq-3 ? `<small>${esc(S.card.t)}</small>`:''}</div></div>
     <div class="road" id="road">${CELLS.map((d,i)=>roadCard(i)).join('')}</div>
-    <div class="gcols"><div class="gc1"><div class="panel" id="acts" style="margin-top:4px">${actionsHTML()}</div>
+    <div class="gcols"><div class="gc1">${W?'':`<div class="panel" id="acts" style="margin-top:4px">${actionsHTML()}</div>`}
     <div class="panel"><h3 class="dsk" style="margin:0 0 8px">Игроки</h3><div class="plist">${S.players.map(x=>{ const ec = elemCount(S,x); const res = Object.keys(ec).filter(e=>ec[e]>=3);
-      return `<div class="pl ${x===p&&S.phase==='play'?'turn':''} ${x.bankrupt?'out':''}" data-pl="${x.id}"><span class="dot" style="background:${x.color}"></span><span class="grow">${esc(x.name)}${x.id===leaderId(S)?' '+UIC('crown'):''}${x.freePulls?` <span class="chip fp" title="Бесплатные молитвы">${UIC('fate2')}×${x.freePulls}</span>`:''}${x.id===NET.myPid&&NET.role!=='local'?' <span class="muted">(ты)</span>':''}${x.bot?' <span class="chip">бот</span>':''}${x.away?' <span class="chip">не в сети</span>':''}${x.jail?' <span class="chip">Меропид</span>':''}${x.frozen?' <span class="chip" style="color:#9fe3ff">заморожен</span>':''}${x.burn?' <span class="chip" style="color:#ff9b6b">горит</span>':''}${x.shield?' <span class="chip" style="color:#f3d27e">щит</span>':''}${x.superc?' <span class="chip" style="color:#c7a7ff">уязвим</span>':''}<br>${elemChips(S,x)}${pcharRow(S,x)}${ownChips(x)}</span><span style="text-align:right"><b class="gd">${x.mora}</b><br><span class="muted" style="font-size:11.5px">всего ${netWorth(S,x)}</span></span></div>`; }).join('')}</div></div>
+      return `<div class="pl ${x===p&&S.phase==='play'?'turn':''} ${x.bankrupt?'out':''}" data-pl="${x.id}"><span class="dot" style="background:${x.color}"></span><span class="grow">${S.teams?`<span class="tchip sm2" style="--tc:${TEAM_COL[x.team]}">${TEAM_N[x.team]}</span> `:''}${esc(x.name)}${x.id===leaderId(S)?' '+UIC('crown'):''}${x.freePulls?` <span class="chip fp" title="Бесплатные молитвы">${UIC('fate2')}×${x.freePulls}</span>`:''}${x.id===NET.myPid&&NET.role!=='local'?' <span class="muted">(ты)</span>':''}${x.bot?' <span class="chip">бот</span>':''}${x.away?' <span class="chip">не в сети</span>':''}${x.jail?' <span class="chip">Меропид</span>':''}${x.frozen?' <span class="chip" style="color:#9fe3ff">заморожен</span>':''}${x.burn?' <span class="chip" style="color:#ff9b6b">горит</span>':''}${x.shield?' <span class="chip" style="color:#f3d27e">щит</span>':''}${x.superc?' <span class="chip" style="color:#c7a7ff">уязвим</span>':''}<br>${elemChips(S,x)}${pcharRow(S,x)}${ownChips(x)}</span><span style="text-align:right"><b class="gd">${x.mora}</b><br><span class="muted" style="font-size:11.5px">всего ${netWorth(S,x)}</span></span></div>`; }).join('')}</div></div>
     ${NET.role!=='local'?`<div class="emotes">${['Удачи!','Ха-ха','Ну нет…','Красиво!','GG'].map(e=>`<button class="sm ghost" data-emo="${e}">${e}</button>`).join('')}</div>`:''}
-    <div class="row"><button class="ghost grow" id="menuBtn">Меню</button></div>${resPanel()}</div>
-    <div class="gc2"><div class="panel"><h3 style="margin:0 0 6px">Летопись</h3><div class="log">${S.log.slice().reverse().slice(0,80).map(l=>`<div>${esc(l)}</div>`).join('')}</div></div>${NET.role!=='local'?chatHTML(S):''}</div></div></div>
+    ${W?resPanel('rx'):'<div class="row"><button class="ghost grow" id="menuBtn">Меню</button></div>'+resPanel()}</div>
+    <div class="gc2">${W?'<div class="row" style="margin:0 0 10px"><button class="ghost grow" id="menuBtn">Меню</button></div>'+resPanel('rc'):`<div class="panel lgp"><h3 style="margin:0 0 6px">Летопись</h3><div class="log">${S.log.slice().reverse().slice(0,80).map(l=>`<div>${esc(l)}</div>`).join('')}</div></div>${NET.role!=='local'?chatHTML(S):''}`}</div></div></div>
     <div class="gb"><h3 style="margin:14px 0 6px">Карта поля</h3>
-    <div class="board" id="board">${cells}<div class="center"><div class="logo">Aniverse</div><div class="cdice">${cubeHTML(S.dice[0],'big',0)}${cubeHTML(S.dice[1],'big',1)}${S.dice[2]?cubeHTML(S.dice[2],'big forge',2):''}</div><div class="ctext">${turnText}</div>${card}<div class="cev">${S.log.slice(-4).reverse().map((l,k)=>`<div style="opacity:${1-k*0.2}">${esc(l)}</div>`).join('')}</div></div></div></div></div>`);
+    <div class="board" id="board">${cells}<div class="center"><div class="logo">Aniverse</div>${W?'<div class="ctop"><div class="cleft">':''}<div class="cdice">${cubeHTML(S.dice[0],'big',0)}${cubeHTML(S.dice[1],'big',1)}${S.dice[2]?cubeHTML(S.dice[2],'big forge',2):''}</div><div class="ctext">${turnText}</div>${W?`</div><div class="panel cacts" id="acts">${actionsHTML()}</div></div>`:''}${card}${W?`<div class="cbox ${NET.role!=='local'?'two':''}"><div class="panel lgp"><h3 style="margin:0 0 6px">Летопись</h3><div class="log">${S.log.slice().reverse().slice(0,80).map(l=>`<div>${esc(l)}</div>`).join('')}</div></div>${NET.role!=='local'?chatHTML(S):''}</div>`:''}</div></div></div></div>`);
   $('#app').classList.add('g'); fitBoard(); bindChat();
   $$('.board [data-cell]').forEach(el=>el.onclick=()=>{ if (wide()) return cellInfo(+el.dataset.cell); scrollRoad(+el.dataset.cell, true); document.getElementById('road').scrollIntoView({behavior:'smooth', block:'center'}); });
   $$('.road [data-rc]').forEach(el=>el.onclick=()=>cellInfo(+el.dataset.rc));
@@ -1440,6 +1500,7 @@ function actionsHTML(){
   const S = G_S; if (S.phase==='over') return `<div class="row"><button class="gold grow" id="aOver">Итоги партии</button><button class="grow" id="aNew">Новая партия</button></div>`;
   const p = cur(S), mine = myTurn();
   if (S.stage==='auction' && S.auction) return auctionHTML();
+  { const me = playerById(NET.myPid); if (me && me.mora < 0 && !me.bankrupt) return `<div class="debt"><b class="bad" style="font-size:18px">Долг: ${-me.mora} моры</b><p class="muted" style="font-size:12.5px;margin:6px 0 8px">Нажимай на свои клетки на поле: «Заложить долю» или «Отпустить персонажа», пока долг не исчезнет. Можно доверить это игре.</p><div class="row" style="flex-wrap:wrap"><button class="gold grow" id="dAuto">Рассчитаться автоматически</button><button class="grow" id="dBank">Объявить банкротство</button></div></div>`; }
   const tr = S.trade ? `<div class="trbar">${isMe(S.trade.from)?`Ждём ответа <b>${esc(playerById(S.trade.to).name)}</b> на обмен… <button class="sm ghost" id="trCancel">Отозвать</button>`:isMe(S.trade.to)?`<b>${esc(playerById(S.trade.from).name)}</b> предлагает тебе обмен. <button class="sm gold" id="trShow">Посмотреть</button>`:`Идёт обмен: ${esc(playerById(S.trade.from).name)} → ${esc(playerById(S.trade.to).name)}`}</div>` : '';
   if (!mine) return tr + `<div class="muted">${p.bot?'Ходит бот':'Ходит'} <b style="color:${p.color}">${esc(p.name)}</b>…${p.away?' (не в сети — сходит бот)':''}</div>`;
   const who = NET.role==='local' ? `<div class="muted" style="font-size:13px;margin-bottom:6px">Ход игрока <b style="color:${p.color}">${esc(p.name)}</b></div>` : '';
@@ -1481,7 +1542,7 @@ function auctionHTML(){
     <div class="muted" style="font-size:12px;margin-top:6px">Каждая ставка продлевает торги на 6 секунд. Не хочешь — просто не ставь.</div></div>`;
 }
 setInterval(()=>{ const el = document.getElementById('aucT'); if (el) el.textContent = aucLeft()+' с'; }, 400);
-function bindActions(){ $$('[data-bid]').forEach(b=>b.onclick=()=>{ SND.play('coin'); sendAct({t:'bid', amt:+b.dataset.bid, as:b.dataset.as}); }); $$('[data-a]').forEach(b=>b.onclick=()=>{ b.disabled = true; SND.play('click'); sendAct({t:b.dataset.a}); }); const o = $('#aOver'); if (o) o.onclick = gameOver; const nw = $('#aNew'); if (nw) nw.onclick = newMatch;
+function bindActions(){ const da = $('#dAuto'); if (da) da.onclick = ()=>sendAct({t:'autoPay', as:NET.myPid}); const db = $('#dBank'); if (db) db.onclick = ()=>{ if (confirm('Точно объявить банкротство? Ты выбываешь из партии.')) sendAct({t:'declareBankrupt', as:NET.myPid}); }; $$('[data-bid]').forEach(b=>b.onclick=()=>{ SND.play('coin'); sendAct({t:'bid', amt:+b.dataset.bid, as:b.dataset.as}); }); $$('[data-a]').forEach(b=>b.onclick=()=>{ b.disabled = true; SND.play('click'); sendAct({t:b.dataset.a}); }); const o = $('#aOver'); if (o) o.onclick = gameOver; const nw = $('#aNew'); if (nw) nw.onclick = newMatch;
   const t1 = $('#trOpen'); if (t1) t1.onclick = ()=>tradeModal(); const t2 = $('#trCancel'); if (t2) t2.onclick = ()=>sendAct({t:'tradeCancel', as:G_S.trade.from}); const t3 = $('#trShow'); if (t3) t3.onclick = tradeIncoming; }
 /* ---------- обмен ---------- */
 function charsOf(S, pid){ const m = {}; S.cells.forEach((c,i)=>c.chars.forEach(x=>{ if (x.o!==pid) return; (m[x.id] = m[x.id] || {id:x.id, n:0, cells:[], mort:false}).n++; if (!m[x.id].cells.includes(i)) m[x.id].cells.push(i); if (isMort(S,i,pid)) m[x.id].mort = true; })); return Object.values(m).sort((a,b)=>S.roster[b.id].r-S.roster[a.id].r || b.n-a.n); }
@@ -1509,9 +1570,17 @@ function previewHTML(t){
   const bal = (vg||vr) ? `<div class="tbal ${Math.abs(diff) <= Math.max(vg,vr)*0.12 ? 'ok' : ''}">Ценность: <b>${esc(playerById(t.from).name)}</b> отдаёт ~${vg}, получает ~${vr}. ${Math.abs(diff) <= Math.max(vg,vr)*0.12 ? 'Обмен примерно равный.' : diff>0 ? `Выгоднее для ${esc(playerById(t.from).name)} — честно будет доплатить ~${Math.round(diff/10)*10} моры.` : `Выгоднее для ${esc(playerById(t.to).name)} — честно попросить с него доплату ~${Math.round(-diff/10)*10} моры.`}${cn.length?`<br><span class="muted">Созвездия в обмене: ${cn.join(', ')} — они ценятся дороже: меняйте созвездие на созвездие или с доплатой.</span>`:''}</div>` : '';
   return `<div class="pv"><h3 style="margin:4px 0 6px">Что изменится</h3><div class="tcols">${row(t.from)}${row(t.to)}</div>${bal}</div>`;
 }
+function giftModal(toId){
+  const S = G_S, me = cur(S), to = playerById(toId);
+  const m = modal(`<h2 style="margin-top:0">Передать мору напарнику</h2><p class="muted">Напарник: <b style="color:${to.color}">${esc(to.name)}</b> · у него ${to.mora} моры, у тебя ${me.mora}.</p>
+    <input type="number" id="gfA" min="10" max="${me.mora}" step="10" value="${Math.min(100, me.mora)}"><div class="row" style="margin-top:10px"><button class="gold grow" id="gfGo">Передать</button></div>
+    <p class="muted" style="font-size:12px">Персонажами с напарником меняться не нужно — резонансы и регионы у вас и так общие.</p>`);
+  m.querySelector('#gfGo').onclick = ()=>{ const a = Math.round(+m.querySelector('#gfA').value||0); if (a<=0) return; closeModal(); sendAct({t:'tradeOffer', to:toId, give:{mora:a}, get:{}}); };
+}
 function tradeModal(toId){
-  const S = G_S, me = cur(S); const others = S.players.filter(x=>!x.bankrupt && x.id!==me.id); toId = toId || others[0].id;
-  const m = modal(`<h2 style="margin-top:0">Обмен</h2><div class="tabs">${others.map(x=>`<button class="${x.id===toId?'on':''}" data-tt="${x.id}" style="${x.id===toId?'':'color:'+x.color}">${esc(x.name)}${x.bot?' (бот)':''}</button>`).join('')}</div>
+  const S = G_S, me = cur(S); const others = S.players.filter(x=>!x.bankrupt && x.id!==me.id); toId = toId || (others.find(x=>!allies(S,me.id,x.id))||others[0]).id;
+  if (allies(S, me.id, toId)) return giftModal(toId);
+  const m = modal(`<h2 style="margin-top:0">Обмен</h2><div class="tabs">${others.map(x=>`<button class="${x.id===toId?'on':''}" data-tt="${x.id}" style="${x.id===toId?'':'color:'+x.color}">${allies(S,me.id,x.id)?'⇢ ':''}${esc(x.name)}${x.bot?' (бот)':''}</button>`).join('')}</div>
     <div class="tcols"><div><h3>Ты отдаёшь</h3>${tradeSide(S, me.id, 'give')}</div><div><h3>Ты получаешь от ${esc(playerById(toId).name)}</h3>${tradeSide(S, toId, 'get')}</div></div>
     <div id="trPrev"></div>
     <p class="muted" style="font-size:12px">Персонаж передаётся целиком, со всеми копиями (созвездиями) и местами на баннерах. Персонажей с заложенных долей менять нельзя.${playerById(toId).bot?' Бот соглашается, только если обмен ему выгоден.':''}</p>
@@ -1619,7 +1688,8 @@ function gameOver(){
     ['Больше всего молитв', best(p=>p.pulls||0, v=>v)],
     ['Больше всего реакций', best(p=>st.reacts[p.id]||0, v=>v)],
     ['Обменов в партии', st.trades||0], ['Аукционов', st.auctions||0]];
-  modal(`<h2 style="margin-top:0">Итоги партии</h2><div class="plist">${S.ranking.map((r,k)=>{ const x = playerById(r.id); return `<div class="pl ${k===0?'turn':''}"><b style="width:22px">${k+1}.</b><span class="dot" style="background:${x.color}"></span><span class="grow">${esc(r.name)}${k===0?' '+UIC('crown'):''}</span><b class="gd">${r.worth}</b></div>`; }).join('')}</div>
+  const teamHTML = S.teamRanking ? `<h3>Команды</h3><div class="plist">${S.teamRanking.map((t,k)=>`<div class="pl ${k===0?'turn':''}"><b style="width:22px">${k+1}.</b><span class="tchip sm2" style="--tc:${TEAM_COL[t.team]}">${TEAM_N[t.team]}</span><span class="grow">${t.members.map(esc).join(' и ')}${k===0?' '+UIC('crown'):''}</span><b class="gd">${t.worth}</b></div>`).join('')}</div><h3>Игроки</h3>` : '';
+  modal(`<h2 style="margin-top:0">Итоги партии</h2>${teamHTML}<div class="plist">${S.ranking.map((r,k)=>{ const x = playerById(r.id); return `<div class="pl ${k===0?'turn':''}"><b style="width:22px">${k+1}.</b><span class="dot" style="background:${x.color}"></span><span class="grow">${esc(r.name)}${k===0?' '+UIC('crown'):''}</span><b class="gd">${r.worth}</b></div>`; }).join('')}</div>
     ${chart}<h3>Рекорды</h3><div class="kv">${rec.map(([a,b])=>`<span class="muted">${a}</span><span>${b}</span>`).join('')}</div>
     <p class="muted" style="font-size:13px">Состояние — мора плюс стоимость персонажей и клеток.</p><div class="row"><button class="gold grow" id="goNew">Новая партия</button></div>`).querySelector('#goNew').onclick = newMatch;
 }
@@ -1667,12 +1737,14 @@ function cellValue(i){
     if (!st.chars.length) return {t:'молитва', n:d.price, mut:true};
     if (others>0) return {t:'рента', n:others};
     if (hasStake(S,i,v.id)) return isMort(S,i,v.id) ? {t:'в залоге', mut:true} : {t:'твоя рента', n:rentFor(S,i,v.id,7)|0, mine:true};
+    if (allies(S, holders(S,i)[0], v.id)) return {t:'союзник', mut:true};
     return {t:'в залоге', mut:true};
   }
   if (d.type==='tp') return {t:'→ на баннер', mut:true};
   if (st.owner==null) return {t:'цена', n:d.price, mut:true};
   if (isMort(S,i,st.owner)) return {t:'в залоге', mut:true};
   if (d.type==='util') return {t:'кубики ×'+(S.cells.filter((x,j)=>CELLS[j].type==='util'&&x.owner===st.owner).length===2?10:4)};
+  if (st.owner!==v.id && allies(S, st.owner, v.id)) return {t:'союзник', mut:true};
   return {t: st.owner===v.id ? 'твоя рента' : 'рента', n:Math.round(rentFor(S,i,st.owner,7)), mine: st.owner===v.id};
 }
 function wide(){ return matchMedia('(min-width:1000px)').matches; }
@@ -1681,15 +1753,19 @@ function fitBoard(){ const b = $('#board'); if (!b) return; b.style.setProperty(
 function elemChips(S, x){ const ec = elemCount(S, x); const es = Object.keys(ELEM).filter(e=>ec[e]);
   if (!es.length) return '<span class="muted" style="font-size:12px">персонажей пока нет</span>';
   return `<span class="echips">${es.map(e=>{ const n = ec[e], l = resLevel(S,x,e); return `<span class="ech ${l?'on':''}" style="--ec:${ELEM[e].c}" title="${e}: ${n}${l?' — '+RESONANCE[e][l-1]:''}">${ELI(e)}${e} ${n}/${l===2?5:l?5:3}${l===2?' ★':''}</span>`; }).join('')}</span>`; }
-function resPanel(){
+function resPanel(part){
   const S = G_S; const me = (NET.role==='local' || !playerById(NET.myPid)) ? cur(S) : playerById(NET.myPid); const ec = elemCount(S, me);
-  return `<details class="panel rpanel" ${wide()||resPanel.open?'open':''} ontoggle="resPanel.open=this.open"><summary><h3 style="margin:0;display:inline">Резонансы и реакции</h3></summary><h3 style="margin:8px 0 4px">Резонансы</h3><div class="muted" style="font-size:12px;margin-bottom:6px">3 персонажа одной стихии — бонус, 5 — усиленный. Прогресс: <b style="color:${me.color}">${esc(me.name)}</b></div>
-    ${Object.keys(RESONANCE).map(e=>{ const n = ec[e]||0, l = resLevel(S,me,e); return `<div class="rrow ${l?'on':''}" style="--ec:${ELEM[e].c}"><span class="rbadge">${ELI(e)}${e}<b>${n}</b></span><span class="rtx"><span class="${l>=1?'good':''}">${RESONANCE[e][0]}</span><br><span class="${l===2?'good':'muted'}">5: ${RESONANCE[e][1]}</span></span></div>`; }).join('')}
-    <h3 style="margin:12px 0 4px">Реакции</h3>${hasAlch(me)?`<div class="alchn">⚗ У тебя Алхимический стол: все твои реакции сильнее на 0.2</div>`:''}<div class="muted" style="font-size:12px;margin-bottom:6px">Две стихии на одном баннере. Срабатывают, когда гость платит ренту.</div>
-    ${REACTIONS.map(([a,b,n,m,t])=>`<div class="rrow">${RXI(n,'rxl')||`<span class="rdots"><i style="background:${ELEM[a].c}"></i>${b==='*'?'<i class="any"></i>':`<i style="background:${ELEM[b].c}"></i>`}</span>`}<span class="rtx"><b>${n}</b> ${multHTML(m, me)}<br><span class="muted">${t}</span></span></div>`).join('')}
-    <h3 style="margin:12px 0 4px">Созвездия</h3><div class="muted" style="font-size:12px;margin-bottom:6px">Копии одного персонажа у тебя: 2 копии — C1, 3 — C2, 4 и больше — C3.</div>
+  const head = t=>`<details class="panel rpanel" ${wide()||resPanel.open?'open':''} ontoggle="resPanel.open=this.open"><summary><h3 style="margin:0;display:inline">${t}</h3></summary>`;
+  const RES = `<h3 style="margin:8px 0 4px">Резонансы</h3><div class="muted" style="font-size:12px;margin-bottom:6px">3 персонажа одной стихии — бонус, 5 — усиленный. Прогресс: <b style="color:${me.color}">${esc(me.name)}</b></div>
+    ${Object.keys(RESONANCE).map(e=>{ const n = ec[e]||0, l = resLevel(S,me,e); return `<div class="rrow ${l?'on':''}" style="--ec:${ELEM[e].c}"><span class="rbadge">${ELI(e)}${e}<b>${n}</b></span><span class="rtx"><span class="${l>=1?'good':''}">${RESONANCE[e][0]}</span><br><span class="${l===2?'good':'muted'}">5: ${RESONANCE[e][1]}</span></span></div>`; }).join('')}`;
+  const RX = `<h3 style="margin:12px 0 4px">Реакции</h3>${hasAlch(me)?`<div class="alchn">⚗ У тебя Алхимический стол: все твои реакции сильнее на 0.2</div>`:''}<div class="muted" style="font-size:12px;margin-bottom:6px">Две стихии на одном баннере. Срабатывают, когда гость платит ренту.</div>
+    ${REACTIONS.map(([a,b,n,m,t])=>`<div class="rrow">${RXI(n,'rxl')||`<span class="rdots"><i style="background:${ELEM[a].c}"></i>${b==='*'?'<i class="any"></i>':`<i style="background:${ELEM[b].c}"></i>`}</span>`}<span class="rtx"><b>${n}</b> ${multHTML(m, me)}<br><span class="muted">${t}</span></span></div>`).join('')}`;
+  const CN = `<h3 style="margin:12px 0 4px">Созвездия</h3><div class="muted" style="font-size:12px;margin-bottom:6px">Копии одного персонажа у тебя: 2 копии — C1, 3 — C2, 4 и больше — C3.</div>
     ${[1,2,3].map(k=>`<div class="rrow"><span class="cbadge">C${k}</span><span class="rtx">${CONS[k]}</span></div>`).join('')}
-    ${Object.keys(CONS_EL).map(e=>`<div class="rrow"><span class="rbadge" style="--ec:${ELEM[e].c};min-width:84px">${ELI(e)}${e}</span><span class="rtx"><span class="muted">C3:</span> ${CONS_EL[e]}</span></div>`).join('')}</details>`;
+    ${Object.keys(CONS_EL).map(e=>`<div class="rrow"><span class="rbadge" style="--ec:${ELEM[e].c};min-width:84px">${ELI(e)}${e}</span><span class="rtx"><span class="muted">C3:</span> ${CONS_EL[e]}</span></div>`).join('')}`;
+  if (part==='rx') return head('Реакции')+RX.replace(/^<h3[^>]*>Реакции<\/h3>/,'')+'</details>';
+  if (part==='rc') return head('Резонансы и созвездия')+RES+CN+'</details>';
+  return head('Резонансы и реакции')+RES+RX+CN+'</details>';
 }
 function pcharRow(S, x){ const cs = charsOf(S, x.id); if (!cs.length) return ''; return `<span class="pch">${cs.slice(0,10).map(c=>{ const ch = S.roster[c.id]; return `<span class="xmi" title="${esc(ch.n)}${c.n>1?' C'+(c.n-1):''}" style="--mc:${ch.r===5?'#f6d98a':'#b48cff'}">${ART[c.id]?`<img src="${ART[c.id]}" alt="">`:`<em style="background:${ELEM[ch.e]?ELEM[ch.e].c:'#999'}">${esc(ch.n[0])}</em>`}${c.n>1?`<b>${c.n-1}</b>`:''}</span>`; }).join('')}${cs.length>10?`<span class="muted" style="font-size:11px;align-self:center">+${cs.length-10}</span>`:''}</span>`; }
 function ownChips(x){ const S = G_S; const own = S.cells.map((c,i)=>i).filter(i=>hasStake(S,i,x.id));
@@ -1712,7 +1788,7 @@ function cellRich(i){
   const dots = isB(i) ? '' : ownerDots(i, 0);
   return `${cellBg(i)}<div class="cx"><div class="xh">${esc(head)}${rx?`<span class="xr ${hasAlch(playerById(rx.o))?'boost':''}" title="${rx.n}: ${rx.t}">${DEF_ART['ui:rx-'+rx.n] && !['Кристаллизация','Рассеивание'].includes(rx.n) ? RXI(rx.n,'rxc') : `<i style="background:${ELEM[rx.a].c}"></i><i style="background:${ELEM[rx.b].c}"></i>`}<em class="xrm">×${hasAlch(playerById(rx.o))?Math.round((rx.m+0.2)*10)/10:rx.m}</em></span>`:''}</div>${(()=>{ const nm = d.type==='tp' ? d.n.replace('Телепорт: ','') : d.n; return `<div class="xn ${nm.length>15?'long':''}">${esc(nm)}</div>`; })()}${minis&&!sideLR?`<div class="xm">${minis}</div>`:''}<div class="xf">${!isB(i)&&st.owner?`<span class="xo" style="background:${playerById(st.owner).color}"></span>`:''}${minis&&sideLR?`<span class="xm in">${minis}</span>`:''}${val}</div></div>`;
 }
-window.addEventListener('resize', fitBoard);
+let LAST_W = null; window.addEventListener('resize', ()=>{ fitBoard(); if (LAST_W!==null && wide()!==LAST_W && G_S && G_S.phase!=='lobby' && document.getElementById('board')) rerender(); });
 function roadFocus(pos, key){
   const r = $('#road'); if (!r) return;
   if (key===roadKey) r.scrollLeft = roadScroll; else { scrollRoad(pos, false); roadKey = key; }
@@ -1728,14 +1804,18 @@ function cubeHTML(v, size, k){ v = v||0; const [x,y] = CUBE_ROT[v]; const [en, e
   const face = (n,cls)=>`<div class="cf ${cls}"><b class="cfn">${n}</b>${n===1 && icon ? `<img class="cfi" src="${icon}" alt="">` : ''}</div>`;
   return `<div class="cube3 ${size}" data-d="${k}" title="${en}"><div class="cube ${v?'':'idle'}" style="--fx:${x}deg;--fy:${y}deg;--dc:${ec}">${face(1,'c1')}${face(6,'c6')}${face(3,'c3')}${face(4,'c4')}${face(5,'c5')}${face(2,'c2')}</div></div>`; }
 /* ---------- настройки ---------- */
-const SETTINGS = Object.assign({sfx:true, vol:0.7, music:false, botSpeed:1, anim:true}, (()=>{ try{ return JSON.parse(localStorage.getItem('aniverse_settings')||'{}'); }catch(e){ return {}; } })());
+const SETTINGS = Object.assign({sfx:true, vol:0.7, music:false, botSpeed:1, anim:true, manualPay:false}, (()=>{ try{ return JSON.parse(localStorage.getItem('aniverse_settings')||'{}'); }catch(e){ return {}; } })());
 function saveSettings(){ try{ localStorage.setItem('aniverse_settings', JSON.stringify(SETTINGS)); }catch(e){} }
+function syncManual(){ const S = G_S; if (!S || S.phase!=='play') return; const me = playerById(NET.myPid); if (!me || me.bot) return;
+  if (!!me.manual !== !!SETTINGS.manualPay && syncManual.sent !== S.id+':'+SETTINGS.manualPay){ syncManual.sent = S.id+':'+SETTINGS.manualPay; sendAct({t:'setManual', v:SETTINGS.manualPay, as:me.id}); } }
 function settingsModal(){
   const m = modal(`<h2 style="margin-top:0">Настройки</h2>
     <label class="srow"><input type="checkbox" id="sSfx" ${SETTINGS.sfx?'checked':''}> Звуки</label>
     <label class="srow">Громкость <input type="range" id="sVol" min="0" max="1" step="0.05" value="${SETTINGS.vol}"></label>
     <label class="srow"><input type="checkbox" id="sMus" ${SETTINGS.music?'checked':''}> Фоновая музыка</label>
     <label class="srow"><input type="checkbox" id="sAnim" ${SETTINGS.anim?'checked':''}> Плавное движение фишек</label>
+    <div class="srow">Оплата долгов <div class="tabs" style="margin:0"><button data-mp="0" class="${!SETTINGS.manualPay?'on':''}">Автоматически</button><button data-mp="1" class="${SETTINGS.manualPay?'on':''}">Вручную</button></div></div>
+    <p class="muted" style="font-size:12px;margin-top:-4px">Автоматически — если не хватает моры на ренту, игра сама отпустит и заложит самое дешёвое. Вручную — у тебя появится долг, и ты сам выберешь, что заложить или отпустить.</p>
     <div class="srow">Скорость ботов <div class="tabs" style="margin:0">${[[1.6,'Медленно'],[1,'Обычно'],[0.55,'Быстро']].map(([v,t])=>`<button data-bs="${v}" class="${SETTINGS.botSpeed==v?'on':''}">${t}</button>`).join('')}</div></div>
     <p class="muted" style="font-size:12px">Скорость ботов задаёт тот, кто ведёт игру (хост).</p>`);
   m.querySelector('#sSfx').onchange = e=>{ SETTINGS.sfx = e.target.checked; saveSettings(); SND.play('click'); };
@@ -1743,6 +1823,7 @@ function settingsModal(){
   m.querySelector('#sVol').onchange = ()=>SND.play('coin');
   m.querySelector('#sMus').onchange = e=>{ SETTINGS.music = e.target.checked; saveSettings(); SETTINGS.music ? SND.musicOn() : SND.musicOff(); };
   m.querySelector('#sAnim').onchange = e=>{ SETTINGS.anim = e.target.checked; saveSettings(); };
+  m.querySelectorAll('[data-mp]').forEach(b=>b.onclick=()=>{ SETTINGS.manualPay = b.dataset.mp==='1'; saveSettings(); m.querySelectorAll('[data-mp]').forEach(x=>x.classList.toggle('on', x===b)); syncManual(); });
   m.querySelectorAll('[data-bs]').forEach(b=>b.onclick=()=>{ SETTINGS.botSpeed = +b.dataset.bs; saveSettings(); m.querySelectorAll('[data-bs]').forEach(x=>x.classList.toggle('on', x===b)); });
 }
 /* ---------- звук: всё синтезируется на лету, без файлов ---------- */
@@ -1791,6 +1872,7 @@ function effects(){
   animTokens();
   if (S.lastPull && S.lastPull.seq !== SEEN.pull){ const first = !SEEN.ready; SEEN.pull = S.lastPull.seq; if (!first){ if (isMe(S.lastPull.who)) showPull(S.lastPull); else { feedPull(S.lastPull); SND.play('feed'); } } }
   if (S.lastAuction && S.lastAuction.seq !== SEEN.auc){ const first = !SEEN.ready; SEEN.auc = S.lastAuction.seq; if (!first){ const x = playerById(S.lastAuction.by); feed(`<span class="fico">⚖</span><span><b style="color:${x.color}">${esc(x.name)}</b> выигрывает аукцион<br><span class="muted">${esc(CELLS[S.lastAuction.cell].n)} · ${S.lastAuction.amt} моры</span></span>`); SND.play('coin'); } }
+  if (S.lastGift && S.lastGift.seq !== SEEN.gift){ const first = !SEEN.ready; SEEN.gift = S.lastGift.seq; if (!first){ const a = playerById(S.lastGift.from), b = playerById(S.lastGift.to); feed(`<span class="fico">⇢</span><span><b style="color:${a.color}">${esc(a.name)}</b> передаёт напарнику <b style="color:${b.color}">${esc(b.name)}</b><br><span class="muted">${S.lastGift.amt} моры</span></span>`); SND.play('coin'); } }
   if (S.lastTrade && S.lastTrade.seq !== SEEN.trade){ const first = !SEEN.ready; SEEN.trade = S.lastTrade.seq; if (!first){ feedTrade(S.lastTrade); SND.play('trade'); } }
   if (S.card && S.card.seq !== SEEN.card){ const first = !SEEN.ready; SEEN.card = S.card.seq; if (!first){ if (isMe(S.card.who)) showCard(S.card); else feedCard(S.card); } }
   if (S.trade && S.trade.seq !== SEEN.offer){ SEEN.offer = S.trade.seq; if (isMe(S.trade.to) && (NET.role!=='local' || !playerById(S.trade.to).bot)) tradeIncoming(); }
