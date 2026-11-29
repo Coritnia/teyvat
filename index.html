@@ -174,6 +174,7 @@ input,select{font:inherit;color:var(--ink);background:#0c1333;border:1px solid v
  -webkit-mask-image:radial-gradient(ellipse 72% 78% at 50% 46%,#000 58%,rgba(0,0,0,.6) 80%,transparent 100%);mask-image:radial-gradient(ellipse 72% 78% at 50% 46%,#000 58%,rgba(0,0,0,.6) 80%,transparent 100%);
  animation:kb 7s 2.6s ease-out forwards}
 .wart img:not(.wsp){width:min(96vw,160vh);height:94vh;animation:kb 7s 2.6s ease-out forwards}
+.wart img.wsp.tall{object-fit:contain;object-position:50% 50%;-webkit-mask-image:radial-gradient(ellipse 50% 60% at 50% 48%,#000 70%,transparent 100%);mask-image:radial-gradient(ellipse 50% 60% at 50% 48%,#000 70%,transparent 100%)}
 @keyframes kb{from{transform:scale(1)}to{transform:scale(1.07)}}
 .wish .winfo{z-index:3}.wish .winfo::before{content:"";position:absolute;left:-8vw;right:-30vw;top:-8vh;bottom:-10vh;z-index:-1;background:radial-gradient(ellipse at 30% 60%,rgba(4,7,20,.75),transparent 70%)}
 @media (max-aspect-ratio:1/1){.wart img.wsp{object-fit:contain;height:78vh;top:6vh;width:100vw;-webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 50%,#000 60%,transparent 100%);mask-image:radial-gradient(ellipse 80% 70% at 50% 50%,#000 60%,transparent 100%);transform-origin:50% 40%}
@@ -1777,7 +1778,7 @@ function showPull(lp){
   o.innerHTML = `<div class="wsky"></div><div class="wrays"></div>
     <div class="wmet"><i></i></div><div class="wmet m2"><i></i></div>
     <div class="wflash"></div>
-    <div class="wart">${(()=>{ const own = ART[lp.char] && ART[lp.char]!==DEF_ART[lp.char]; const w = !own && DEF_ART['wsp:'+lp.char]; const src = w || ART[lp.char]; return src ? `<img class="${w?'wsp':''}" src="${src}" alt="">` : ''; })()}</div>
+    <div class="wart">${(()=>{ const own = ART[lp.char] && ART[lp.char]!==DEF_ART[lp.char]; const w = !own && DEF_ART['wsp:'+lp.char]; const src = w || ART[lp.char]; return src ? `<img class="${w?'wsp':''}" src="${src}" alt="" onload="if(this.naturalWidth/this.naturalHeight<1.45)this.classList.add('tall')">` : ''; })()}</div>
     <div class="winfo"><div class="wel">${DEF_ART['ui:el-'+ch.e]?`<img src="${DEF_ART['ui:el-'+ch.e]}" alt="${esc(ch.e)}" style="width:70%;height:70%">`:esc(ch.e)}</div><div><div class="wnm">${esc(ch.n)}</div><div class="wst">${stars}</div><div class="wsub">${esc(who.name)} · ${esc(CELLS[lp.cell].n)}</div></div></div>
     <div class="wskip">нажми, чтобы продолжить</div>`;
   document.body.appendChild(o); SND.play(five ? 'wish5' : 'wish4');
