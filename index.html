@@ -917,6 +917,7 @@ function actCore(S, pid, a){
   const p = cur(S);
   if (a.t==='concede'){ const q = S.players.find(x=>x.id===pid); if (!q || q.bankrupt) return {err:'—'}; log(S, `${q.name} сдаётся.`); const wasTurn = q===p; bankrupt(S, q, null); if (wasTurn && S.phase==='play') nextTurn(S); return {ok:1}; }
   const q = S.players.find(x=>x.id===pid);
+  if (S.auction && S.auction.by===pid && ['unmortgage','unmortgageMany','tradeOffer','tradeAccept','gift'].includes(a.t)) return {err:'Ты лидируешь на аукционе — тратить мору можно после торгов'};
   if (q && !q.bankrupt && ['mortgage','unmortgage','unmortgageMany','sell','tradeAccept','tradeDecline','tradeCancel'].includes(a.t)) return manage(S, q, a);
   if (a.t==='setManual'){ if (q) q.manual = !!a.v; return {ok:1}; }
   if (a.t==='autoPay'){ if (!q || q.mora>=0) return {err:'Долга нет'}; liquidate(S, q, 0); if (q.mora<0){ const w = q===p; q.mora = 0; bankrupt(S, q, null); if (w && S.phase==='play') nextTurn(S); } else log(S, `${q.name} гасит долг автоматически.`); return {ok:1}; }
@@ -956,7 +957,7 @@ function actCore(S, pid, a){
     settle(S); return {ok:1};
   }
   if ((a.t==='skip') && S.pending){ const pd = S.pending; S.pending = null;
-    if (pd.type==='buy' && alive(S).length>1){ startAuction(S, pd.cell); return {ok:1}; }
+    if (pd.type==='buy' && alive(S).length>1){ startAuction(S, pd.cell, p.id); return {ok:1}; }
     settle(S); return {ok:1}; }
   if ((a.t==='pullOwn' || a.t==='pullHere') && S.pending && (S.pending.type==='pullOwn' || S.pending.type==='pullHere')){
     const i = S.pending.cell, cost = S.pending.cost; if (p.mora < cost) return {err:'Не хватает моры'};
@@ -1093,16 +1094,20 @@ function tradeApply(S){
 }
 /* ---------- аукцион: клетку, от которой отказались, разыгрывают все ---------- */
 const AUC_MS = 9000, AUC_EXT = 6000;
-function startAuction(S, i){
-  S.auction = {cell:i, high:0, by:null, ends:Date.now()+AUC_MS+2000, seq:(S.seq||0)+1}; S.stage = 'auction';
-  log(S, `Аукцион за «${CELLS[i].n}»! Стартовая ставка — 10 моры.`);
+function startAuction(S, i, from){
+  S.auction = {cell:i, high:0, by:null, from:from||null, ends:Date.now()+AUC_MS+2000, seq:(S.seq||0)+1}; S.stage = 'auction';
+  const f = from && S.players.find(x=>x.id===from);
+  log(S, `Аукцион за «${CELLS[i].n}»! Стартовая ставка — 10 моры.${f?` ${f.name}${S.teams?' и напарник':''} в торгах не участвует.`:''}`);
 }
-function canBidOn(S, p, i){ return isB(i) ? poolFor(S, p, CELLS[i].reg).length>0 : true; }
+/* кто выставил лот (и его напарник) торговаться не может — иначе отказ от покупки ради дешёвого аукциона */
+function aucBanned(S, p){ const A = S.auction; return !!(A && A.from && (A.from===p.id || allies(S, A.from, p.id))); }
+function canBidOn(S, p, i){ if (aucBanned(S, p)) return false; return isB(i) ? poolFor(S, p, CELLS[i].reg).length>0 : true; }
 function auctionBid(S, p, amt){
   const A = S.auction; if (!A) return {err:'Аукциона нет'}; amt = Math.round(amt);
   if (A.by===p.id) return {err:'Твоя ставка и так выше всех'};
   if (amt < Math.max(10, A.high+10)) return {err:'Ставка должна быть выше'};
-  if (amt > p.mora) return {err:'Не хватает моры'};
+  if (aucBanned(S, p)) return {err:'Ты выставил этот лот — участвовать в торгах нельзя'};
+  if (amt > p.mora) return {err:'Ставка больше твоего баланса'};
   if (!canBidOn(S, p, A.cell)) return {err:'В этом регионе для тебя никого не осталось'};
   A.high = amt; A.by = p.id; A.ends = Math.max(A.ends, Date.now()+AUC_EXT); log(S, `${p.name} ставит ${amt}.`); return {ok:1};
 }
@@ -1125,7 +1130,7 @@ function botAuctionValue(S, p, i){
 /* один шаг торгов ботов: ставит тот бот, кому клетка нужнее; true — если ставка была */
 function auctionBotBids(S){
   const A = S.auction; if (!A) return false; const step = A.high<100 ? 10 : A.high<300 ? 20 : 50, next = A.high ? A.high+step : 10;
-  const bidders = S.players.filter(p=>(p.bot||p.away) && !p.bankrupt && p.id!==A.by).map(p=>{ if (A.vals==null) A.vals = {}; if (A.vals[p.id]==null) A.vals[p.id] = Math.round(botAuctionValue(S,p,A.cell)); return {p, v:A.vals[p.id]}; }).filter(x=>x.v >= next).sort((a,b)=>b.v-a.v);
+  const bidders = S.players.filter(p=>(p.bot||p.away) && !p.bankrupt && p.id!==A.by && !aucBanned(S, p)).map(p=>{ if (A.vals==null) A.vals = {}; if (A.vals[p.id]==null) A.vals[p.id] = Math.round(botAuctionValue(S,p,A.cell)); return {p, v:A.vals[p.id]}; }).filter(x=>x.v >= next).sort((a,b)=>b.v-a.v);
   if (!bidders.length) return false; auctionBid(S, bidders[0].p, next); return true;
 }
 function roll(S, noSpeed){ S.dice = [1+rint(6), 1+rint(6), 0]; S.rollSeq = (S.rollSeq||0)+1;
@@ -1699,8 +1704,8 @@ function auctionHTML(){
   const step = A.high<100 ? 10 : A.high<300 ? 20 : 50;
   return `<div class="auc"><div class="auh">Аукцион · <b>${esc(d.n)}</b>${isB(A.cell)?` <span class="muted">(${REGIONS[d.reg].n}, победитель сразу молится)</span>`:''}</div>
     <div class="aub"><span>Ставка: <b class="gd" style="font-size:22px">${A.high||'—'}</b> ${lead?`<span style="color:${lead.color}">${esc(lead.name)}</span>`:'<span class="muted">пока никого</span>'}</span><span class="aut" id="aucT">${aucLeft()} с</span></div>
-    ${humans.map(h=>{ const ok = canBidOn(S,h,A.cell); return `<div class="row aur">${NET.role==='local'?`<span style="color:${h.color};min-width:70px">${esc(h.name)}</span>`:''}${[0,2,5].map(k=>{ const amt = (A.high ? A.high+step : 10) + k*step; return `<button class="sm ${k?'':'gold'}" data-bid="${amt}" data-as="${h.id}" ${!ok||A.by===h.id||h.mora<amt?'disabled':''}>${amt}</button>`; }).join('')}</div>${!ok?'<div class="muted" style="font-size:12px">В этом регионе для тебя никого не осталось.</div>':''}`; }).join('')}
-    <div class="muted" style="font-size:12px;margin-top:6px">Каждая ставка продлевает торги на 6 секунд. Не хочешь — просто не ставь.</div></div>`;
+    ${humans.map(h=>{ const ok = canBidOn(S,h,A.cell); return `<div class="row aur">${NET.role==='local'?`<span style="color:${h.color};min-width:70px">${esc(h.name)}</span>`:''}${[0,2,5].map(k=>{ const amt = (A.high ? A.high+step : 10) + k*step; return `<button class="sm ${k?'':'gold'}" data-bid="${amt}" data-as="${h.id}" ${!ok||A.by===h.id||h.mora<amt?'disabled':''}>${amt}</button>`; }).join('')}</div>${!ok?`<div class="muted" style="font-size:12px">${aucBanned(S,h)?(A.from===h.id?'Ты выставил этот лот — в торгах не участвуешь.':'Лот выставил твой напарник — в торгах не участвуешь.'):'В этом регионе для тебя никого не осталось.'}</div>`:''}`; }).join('')}
+    <div class="muted" style="font-size:12px;margin-top:6px">Каждая ставка продлевает торги на 6 секунд. Ставить можно не больше своего баланса; пока ты лидируешь, мора зарезервирована.</div></div>`;
 }
 setInterval(()=>{ const el = document.getElementById('aucT'); if (el) el.textContent = aucLeft()+' с'; }, 400);
 function bindActions(){ const da = $('#dAuto'); if (da) da.onclick = ()=>sendAct({t:'autoPay', as:NET.myPid}); const db = $('#dBank'); if (db) db.onclick = ()=>{ if (confirm('Точно объявить банкротство? Ты выбываешь из партии.')) sendAct({t:'declareBankrupt', as:NET.myPid}); }; $$('[data-bid]').forEach(b=>b.onclick=()=>{ SND.play('coin'); sendAct({t:'bid', amt:+b.dataset.bid, as:b.dataset.as}); }); $$('[data-a]').forEach(b=>b.onclick=()=>{ b.disabled = true; SND.play('click'); sendAct({t:b.dataset.a}); }); $$('[data-pick]').forEach(b=>b.onclick=()=>{ SND.play('click'); sendAct({t:'speedPick', k:+b.dataset.pick}); }); const o = $('#aOver'); if (o) o.onclick = gameOver; const nw = $('#aNew'); if (nw) nw.onclick = newMatch;
