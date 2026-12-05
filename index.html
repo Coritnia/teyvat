@@ -125,6 +125,8 @@ input,select{font:inherit;color:var(--ink);background:#0c1333;border:1px solid v
 .log{font-size:12.5px;color:var(--dim);max-height:150px;overflow:auto;display:flex;flex-direction:column-reverse}
 .log div{padding:2px 0;border-bottom:1px solid rgba(255,255,255,.04)}
 .emotes{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.umlist{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto}
+.umr{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);cursor:pointer}.umr.on{border-color:var(--gold);background:rgba(246,217,138,.08)}.umr input{width:18px;height:18px;accent-color:#f6d98a}
 .eli{height:1.15em;width:auto;vertical-align:-.22em;margin-right:3px}
 .uic{height:1.25em;width:auto;vertical-align:-.3em;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
 .fxb{position:fixed;left:0;right:0;top:38%;z-index:240;display:flex;justify-content:center;pointer-events:auto;cursor:pointer;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--fc) 55%,#0b1030) 18%,color-mix(in srgb,var(--fc) 55%,#0b1030) 82%,transparent);border-top:1px solid color-mix(in srgb,var(--fc) 70%,#fff);border-bottom:1px solid color-mix(in srgb,var(--fc) 70%,#fff);box-shadow:0 0 60px color-mix(in srgb,var(--fc) 45%,transparent);animation:fxin .45s cubic-bezier(.2,.9,.25,1.2)}
@@ -894,13 +896,13 @@ function doPull(S, p, i, free){
 
 /* ---------- действия игрока ---------- */
 /* a = {t:'roll'|'reroll'|'keep'|'buy'|'skip'|'pullOwn'|'pullAt'|'end'|'payJail'|'cardJail'|'mortgage'|'unmortgage'|'sell'|'freePull'|'concede'} */
-function act(S, pid, a){ const r = actCore(S, pid, a); if (S.phase==='play' && S.turnTime && r && r.ok && pid===cur(S).id && !['mortgage','unmortgage','sell','setManual'].includes(a.t)) S.deadline = Date.now() + S.turnTime*1000; return r; }
+function act(S, pid, a){ const r = actCore(S, pid, a); if (S.phase==='play' && S.turnTime && r && r.ok && pid===cur(S).id && !['mortgage','unmortgage','unmortgageMany','sell','setManual'].includes(a.t)) S.deadline = Date.now() + S.turnTime*1000; return r; }
 function actCore(S, pid, a){
   if (S.phase!=='play') return {err:'Игра не идёт'};
   const p = cur(S);
   if (a.t==='concede'){ const q = S.players.find(x=>x.id===pid); if (!q || q.bankrupt) return {err:'—'}; log(S, `${q.name} сдаётся.`); const wasTurn = q===p; bankrupt(S, q, null); if (wasTurn && S.phase==='play') nextTurn(S); return {ok:1}; }
   const q = S.players.find(x=>x.id===pid);
-  if (q && !q.bankrupt && ['mortgage','unmortgage','sell','tradeAccept','tradeDecline','tradeCancel'].includes(a.t)) return manage(S, q, a);
+  if (q && !q.bankrupt && ['mortgage','unmortgage','unmortgageMany','sell','tradeAccept','tradeDecline','tradeCancel'].includes(a.t)) return manage(S, q, a);
   if (a.t==='setManual'){ if (q) q.manual = !!a.v; return {ok:1}; }
   if (a.t==='autoPay'){ if (!q || q.mora>=0) return {err:'Долга нет'}; liquidate(S, q, 0); if (q.mora<0){ const w = q===p; q.mora = 0; bankrupt(S, q, null); if (w && S.phase==='play') nextTurn(S); } else log(S, `${q.name} гасит долг автоматически.`); return {ok:1}; }
   if (a.t==='declareBankrupt'){ if (!q || q.bankrupt) return {err:'—'}; log(S, `${q.name} объявляет банкротство.`); const w = q===p; q.mora = 0; bankrupt(S, q, null); if (w && S.phase==='play') nextTurn(S); return {ok:1}; }
@@ -971,6 +973,9 @@ function actCore(S, pid, a){
 function manage(S, p, a){
   if (a.t==='mortgage'){ const i = a.cell, c = S.cells[i]; if (!c || !hasStake(S,i,p.id) || isMort(S,i,p.id)) return {err:'Нечего закладывать'}; const v = mortValue(S,i,p.id); c.mort[p.id] = v; markMort(S,i,p.id); p.mora += v; log(S, `${p.name} закладывает ${isB(i)?'долю ':''}«${CELLS[i].n}» (+${v}).`); return {ok:1}; }
   if (a.t==='unmortgage'){ const i = a.cell, c = S.cells[i]; if (!c || !isMort(S,i,p.id)) return {err:'—'}; const v = Math.round(mortStored(S,i,p.id)*1.1); if (p.mora < v) return {err:'Не хватает моры'}; p.mora -= v; delete c.mort[p.id]; if (c.mortAt) delete c.mortAt[p.id]; log(S, `${p.name} выкупает ${isB(i)?'долю ':''}«${CELLS[i].n}» (−${v}).`); return {ok:1}; }
+  if (a.t==='unmortgageMany'){ const cells = (a.cells||[]).filter(i=>S.cells[i] && isMort(S,i,p.id)); let n = 0, spent = 0;
+    for (const i of cells){ const v = Math.round(mortStored(S,i,p.id)*1.1); if (p.mora < v) continue; p.mora -= v; spent += v; delete S.cells[i].mort[p.id]; if (S.cells[i].mortAt) delete S.cells[i].mortAt[p.id]; n++; }
+    if (!n) return {err:'Не хватает моры'}; log(S, `${p.name} выкупает из залога сразу ${n} шт. за ${spent}.`); return {ok:1}; }
   if (a.t==='sell'){ const i = a.cell, c = S.cells[i]; if (!c || !isB(i) || isMort(S,i,p.id) || !stakeOf(S,i,p.id).length) return {err:'—'}; const k = c.chars.map(x=>x.o).lastIndexOf(p.id); const x = c.chars.splice(k,1)[0]; const v = Math.round(CELLS[i].pull/2); p.mora += v; if (!stakeOf(S,i,p.id).length) delete c.cat[p.id]; log(S, `${p.name} отпускает ${charOf(S,x.id).n} (+${v}) — персонаж снова свободен.`); return {ok:1}; }
   const t = S.trade; if (!t) return {err:'Нет предложения обмена'};
   if (a.t==='tradeCancel'){ if (t.from!==p.id) return {err:'—'}; S.trade = null; log(S, `${p.name} отзывает предложение обмена.`); return {ok:1}; }
@@ -1622,7 +1627,8 @@ function actionsHTML(){
     h = `${S.sdP && !p.jail?'<div class="muted" style="font-size:12.5px;margin-bottom:6px">Кубик скорости — <b class="gd">Паймон</b>: после этой кнопки она перенесёт тебя к ближайшему свободному баннеру.</div>':''}<div class="row"><button class="gold grow" data-a="end">${S.sdP && !p.jail?'Лететь с Паймон':again?'Бросить ещё раз (дубль)':'Закончить ход'}</button></div><div class="muted" style="font-size:12px;margin-top:6px">Нажми на свою клетку, чтобы закладывать или отпускать персонажей.${p.freePulls?` <b class="gd">Бесплатных молитв: ${p.freePulls}.</b>`:''}</div>`;
   }
   const canTrade = (S.stage==='roll' || S.stage==='act' || S.stage==='end') && !S.trade && alive(S).length>1;
-  return who + tr + h + (canTrade ? `<div class="row" style="margin-top:8px"><button class="grow ghost" id="trOpen">⇄ Предложить обмен</button></div>` : '');
+  const vme = viewer(); const myM = vme && !vme.bankrupt && S.phase==='play' ? S.cells.map((c,i)=>i).filter(i=>isMort(S,i,vme.id)).length : 0;
+  return who + tr + h + (canTrade || myM ? `<div class="row" style="margin-top:8px">${canTrade?'<button class="grow ghost" id="trOpen">⇄ Предложить обмен</button>':''}${myM?`<button class="grow ghost" id="umOpen">Выкупить залоги (${myM})</button>`:''}</div>` : '');
 }
 /* ---------- чат ---------- */
 let CHAT_DRAFT = '', CHAT_FOCUS = false;
@@ -1638,6 +1644,27 @@ function stickerPicker(tab){
       : `<div class="stgrid">${keys.map(k=>`<button class="stb" data-stk="st:${k}">${stImg(k)}</button>`).join('')}</div>`}`);
   $$('[data-stt]').forEach(b=>b.onclick=()=>stickerPicker(b.dataset.stt));
   $$('[data-stk]').forEach(b=>b.onclick=()=>{ sendEmote(b.dataset.stk); closeModal(); });
+}
+/* массовый выкуп залогов: сначала то, что скоро сгорит, потом самое доходное; галочки ставятся на всё, на что хватает моры */
+function unmortModal(){
+  const S = G_S, me = viewer(); if (!me) return;
+  const L = S.cells.map((c,i)=>i).filter(i=>isMort(S,i,me.id)).map(i=>({i, v:Math.round(mortStored(S,i,me.id)*1.1), left:mortLeft(S,i,me.id), r:Math.round(rentFor(S,i,me.id,7))}))
+    .sort((a,b)=>(a.left-b.left) || (b.r-a.r));
+  if (!L.length) return toast('Залогов нет');
+  let budget = me.mora; const sel = new Set(); L.forEach(x=>{ if (x.v <= budget){ sel.add(x.i); budget -= x.v; } });
+  const draw = ()=>{ const sum = L.filter(x=>sel.has(x.i)).reduce((a,x)=>a+x.v, 0), over = sum > me.mora;
+    m.querySelector('#umList').innerHTML = L.map(x=>`<label class="umr ${sel.has(x.i)?'on':''}"><input type="checkbox" data-um="${x.i}" ${sel.has(x.i)?'checked':''}><span class="grow"><b>${esc(CELLS[x.i].n)}</b><br><span class="muted" style="font-size:12px">сгорит через ${x.left} кр.${x.r?' · рента '+x.r:''}</span></span><b class="${x.left<=2?'bad':'gd'}">−${x.v}</b></label>`).join('');
+    m.querySelector('#umSum').innerHTML = `Выбрано на <b class="${over?'bad':'gd'}">${sum}</b> из ${me.mora} моры`;
+    const go = m.querySelector('#umGo'); go.disabled = !sel.size || over; go.textContent = sel.size ? `Выкупить ${sel.size} шт. (−${sum})` : 'Ничего не выбрано';
+    m.querySelectorAll('[data-um]').forEach(cb=>cb.onchange=()=>{ const i = +cb.dataset.um; cb.checked ? sel.add(i) : sel.delete(i); draw(); }); };
+  const m = modal(`<h2 style="margin-top:0">Выкуп залогов</h2><p class="muted" style="font-size:13px;margin:0 0 8px">Выкуп стоит залог +10%. Галочки уже стоят на всём, на что хватает моры: сначала то, что скоро сгорит.</p>
+    <div id="umList" class="umlist"></div><div id="umSum" style="margin:10px 0 6px"></div>
+    <div class="row"><button class="ghost" id="umAll">Отметить всё</button><button class="ghost" id="umNone">Снять всё</button></div>
+    <div class="row" style="margin-top:8px"><button class="gold grow" id="umGo"></button></div>`);
+  m.querySelector('#umAll').onclick = ()=>{ L.forEach(x=>sel.add(x.i)); draw(); };
+  m.querySelector('#umNone').onclick = ()=>{ sel.clear(); draw(); };
+  m.querySelector('#umGo').onclick = ()=>{ sendAct({t:'unmortgageMany', cells:L.filter(x=>sel.has(x.i)).map(x=>x.i), as:me.id}); closeModal(); };
+  draw();
 }
 function chatHTML(S){ const L = (S.chat||[]).slice(-40);
   return `<div class="panel chat"><h3 style="margin:0 0 6px">Чат</h3><div class="chl" id="chl">${L.map(c=>{ const x = playerById(c.pid); return `<div><b style="color:${x?x.color:'#fff'}">${esc(x?x.name:'?')}:</b> ${c.st?stImg(c.st,'stc'):esc(c.t)}</div>`; }).join('')||'<div class="muted">Здесь можно переписываться с друзьями.</div>'}</div>
@@ -1658,7 +1685,7 @@ function auctionHTML(){
 }
 setInterval(()=>{ const el = document.getElementById('aucT'); if (el) el.textContent = aucLeft()+' с'; }, 400);
 function bindActions(){ const da = $('#dAuto'); if (da) da.onclick = ()=>sendAct({t:'autoPay', as:NET.myPid}); const db = $('#dBank'); if (db) db.onclick = ()=>{ if (confirm('Точно объявить банкротство? Ты выбываешь из партии.')) sendAct({t:'declareBankrupt', as:NET.myPid}); }; $$('[data-bid]').forEach(b=>b.onclick=()=>{ SND.play('coin'); sendAct({t:'bid', amt:+b.dataset.bid, as:b.dataset.as}); }); $$('[data-a]').forEach(b=>b.onclick=()=>{ b.disabled = true; SND.play('click'); sendAct({t:b.dataset.a}); }); $$('[data-pick]').forEach(b=>b.onclick=()=>{ SND.play('click'); sendAct({t:'speedPick', k:+b.dataset.pick}); }); const o = $('#aOver'); if (o) o.onclick = gameOver; const nw = $('#aNew'); if (nw) nw.onclick = newMatch;
-  const t1 = $('#trOpen'); if (t1) t1.onclick = ()=>tradeModal(); const t2 = $('#trCancel'); if (t2) t2.onclick = ()=>sendAct({t:'tradeCancel', as:G_S.trade.from}); const t3 = $('#trShow'); if (t3) t3.onclick = tradeIncoming; }
+  const t1 = $('#trOpen'); if (t1) t1.onclick = ()=>tradeModal(); const um = $('#umOpen'); if (um) um.onclick = ()=>unmortModal(); const t2 = $('#trCancel'); if (t2) t2.onclick = ()=>sendAct({t:'tradeCancel', as:G_S.trade.from}); const t3 = $('#trShow'); if (t3) t3.onclick = tradeIncoming; }
 /* ---------- обмен ---------- */
 function charsOf(S, pid){ const m = {}; S.cells.forEach((c,i)=>c.chars.forEach(x=>{ if (x.o!==pid) return; (m[x.id] = m[x.id] || {id:x.id, n:0, cells:[], mort:false}).n++; if (!m[x.id].cells.includes(i)) m[x.id].cells.push(i); if (isMort(S,i,pid)) m[x.id].mort = true; })); return Object.values(m).sort((a,b)=>S.roster[b.id].r-S.roster[a.id].r || b.n-a.n); }
 function tradeSide(S, pid, key){
