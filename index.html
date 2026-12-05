@@ -329,7 +329,18 @@ input,select{font:inherit;color:var(--ink);background:#0c1333;border:1px solid v
 .gb .ctext{text-align:center}
 .gb .cardbox{align-self:center}
 .cbox h3{display:block!important;font-size:14px}
-.ctop{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*3);margin-top:calc(var(--u)*.6)}
+.ctop{display:flex;align-items:stretch;justify-content:space-between;gap:calc(var(--u)*2);margin-top:calc(var(--u)*.2)}
+.ctl{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start}.ctl .logo{margin-left:calc(var(--u)*4)}
+.ctrow{display:flex;align-items:center;gap:calc(var(--u)*2.2);width:100%}
+.ctrow .cacts{flex:1 1 auto;width:auto;min-width:0;max-width:380px}
+.cpulls{flex:0 0 30%;max-width:320px;margin:0;text-align:left;background:rgba(8,12,34,.72);padding:calc(var(--u)*1) calc(var(--u)*1.2);overflow:hidden}
+.cpulls h3{margin:0 0 6px;font-size:14px}
+.cpl{display:flex;align-items:center;gap:8px;padding:4px 0;border-top:1px solid rgba(255,255,255,.06)}.cpl:first-of-type{border-top:0}
+.cpa{position:relative;flex:none;width:calc(var(--u)*4.4);height:calc(var(--u)*4.4);border-radius:50%;overflow:hidden;border:2px solid var(--ec);background:#141a3a;display:grid;place-items:center;font-weight:800}
+.cpl.r5 .cpa{box-shadow:0 0 0 2px #f6d98a,0 0 12px rgba(246,217,138,.5)}
+.cpa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.cpt{display:flex;flex-direction:column;min-width:0;line-height:1.2;font-size:13px}.cpt small{font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cps{font-size:10px;color:#b98bff;letter-spacing:1px}.cpl.r5 .cps{color:#f6d98a}
 .cleft{display:flex;flex-direction:column;align-items:center;flex:none}
 .cleft .ctext{white-space:nowrap}
 .cacts{margin:0;width:min(46%,380px);text-align:left;background:rgba(8,12,34,.72);font-size:14px;max-height:calc(var(--u)*30);overflow:auto}
@@ -880,16 +891,20 @@ function reactionEffect(S, p, owner, i, re, r){
   { const st = stats(S); st.reacts[owner.id] = (st.reacts[owner.id]||0) + 1; }
   const boost = ownsUtil(S, owner, ALCH); S.lastReact = {n:re.n, a:re.a, b:re.b, cell:i, txt, seq:S.seq, m:Math.round((re.m+(boost?0.2:0))*10)/10, boost};
 }
+/* персонажи без региона (Скирк) могут выпасть на любом баннере, но реже обычных: вес WILD_W против 1 */
+const WILD_W = 0.25;
+function wpick(L){ const w = L.map(x=>x.reg==='teyvat' ? WILD_W : 1), tot = w.reduce((a,b)=>a+b, 0); let r = Math.random()*tot; for (let k=0;k<L.length;k++){ r -= w[k]; if (r<0) return L[k]; } return L[L.length-1]; }
 function doPull(S, p, i, free){
   const d = CELLS[i], c = S.cells[i];
   const pool = poolFor(S, p, d.reg); if (!pool.length) return null;
   let five = d.reg==='archon' || p.pity+1 >= PITY_HARD || Math.random() < P5;
   const fives = pool.filter(x=>x.r===5), fours = pool.filter(x=>x.r===4);
   if (!fours.length) five = true; if (!fives.length) five = false;
-  const ch = (five ? fives : fours)[rint(five ? fives.length : fours.length)];
+  const ch = wpick(five ? fives : fours);
   p.pity = five ? 0 : p.pity+1; p.pulls++; if (five) p.got5++;
   c.chars.push({id:ch.id, o:p.id});
   S.lastPull = {who:p.id, cell:i, char:ch.id, r:ch.r, seq:S.seq+1, free:!!free};
+  S.pullHist = (S.pullHist||[]).concat([{who:p.id, cell:i, char:ch.id, r:ch.r, round:S.round}]).slice(-8);
   log(S, `${p.name} молится на баннере «${d.n}»: ${ch.r}★ ${ch.n} (${ch.e})!`);
   return ch;
 }
@@ -1201,7 +1216,7 @@ function botStep(S){
   return null;
 }
 
-if (typeof module!=='undefined') module.exports = {rentParts, pressOn, pressK, startTax, taxAmt, endCap, mortLeft, mortLimit, paimonTarget, SPEED_FACES, regProgress, raisable, TEAM_COL, TEAM_N, teamOf, allies, mates, autoTeams, CONS, CONS_EL, CONS_VAL, consLevel, copies, c3On, NC, SIDE, auctionBotBids, tradePreview, tradeDelta, botFindTrade, simulateTrade, mortValue, mortStored, tradeValue, migrateState, resLevel, rentShares, rentFor, holders, stakeOf, hasStake, isMort, poolFor, takenBy, canPullAt, isB, newGame, addPlayer, startGame, act, botStep, rentOf, netWorth, CELLS, REG_CELLS, ownsRegion, cellReaction, elemCount, hasRes, pullCost, charOf, DEFAULT_ROSTER, buildRoster, RESONANCE, REACTIONS, ELEM, REGIONS, alive, cur};
+if (typeof module!=='undefined') module.exports = {doPull, wpick, rentParts, pressOn, pressK, startTax, taxAmt, endCap, mortLeft, mortLimit, paimonTarget, SPEED_FACES, regProgress, raisable, TEAM_COL, TEAM_N, teamOf, allies, mates, autoTeams, CONS, CONS_EL, CONS_VAL, consLevel, copies, c3On, NC, SIDE, auctionBotBids, tradePreview, tradeDelta, botFindTrade, simulateTrade, mortValue, mortStored, tradeValue, migrateState, resLevel, rentShares, rentFor, holders, stakeOf, hasStake, isMort, poolFor, takenBy, canPullAt, isB, newGame, addPlayer, startGame, act, botStep, rentOf, netWorth, CELLS, REG_CELLS, ownsRegion, cellReaction, elemCount, hasRes, pullCost, charOf, DEFAULT_ROSTER, buildRoster, RESONANCE, REACTIONS, ELEM, REGIONS, alive, cur};
 
 /* ===================== ANIVERSE: сеть ===================== */
 /* Хост держит игру. Связь браузер↔браузер через PeerJS (нужен интернет),
@@ -1590,7 +1605,7 @@ function game(){
     ${W?resPanel('rx'):'<div class="row"><button class="ghost grow" id="menuBtn">Меню</button></div>'+resPanel()}</div>
     <div class="gc2">${W?'<div class="row" style="margin:0 0 10px"><button class="ghost grow" id="menuBtn">Меню</button></div>'+resPanel('rc'):`<div class="panel lgp"><h3 style="margin:0 0 6px">Летопись</h3><div class="log">${S.log.slice().reverse().slice(0,80).map(l=>`<div>${esc(l)}</div>`).join('')}</div></div>${NET.role!=='local'?chatHTML(S):''}`}</div></div></div>
     <div class="gb"><h3 style="margin:14px 0 6px">Карта поля</h3>
-    <div class="board" id="board">${cells}<div class="center"><div class="logo">Aniverse</div>${W?'<div class="ctop"><div class="cleft">':''}<div class="cdice">${cubeHTML(S.dice[0],'big',0)}${cubeHTML(S.dice[1],'big',1)}${S.dice[2]?cubeHTML(S.dice[2],'big forge',2):''}${sdHTML('big')}</div><div class="ctext">${turnText}</div>${W?`</div><div class="panel cacts" id="acts">${actionsHTML()}</div></div>`:''}${card}${W?`<div class="cbox ${NET.role!=='local'?'two':''}"><div class="panel lgp"><h3 style="margin:0 0 6px">Летопись</h3><div class="log">${S.log.slice().reverse().slice(0,80).map(l=>`<div>${esc(l)}</div>`).join('')}</div></div>${NET.role!=='local'?chatHTML(S):''}</div>`:''}</div></div></div></div>`);
+    <div class="board" id="board">${cells}<div class="center">${W?'':'<div class="logo">Aniverse</div>'}${W?'<div class="ctop"><div class="ctl"><div class="logo">Aniverse</div><div class="ctrow"><div class="cleft">':''}<div class="cdice">${cubeHTML(S.dice[0],'big',0)}${cubeHTML(S.dice[1],'big',1)}${S.dice[2]?cubeHTML(S.dice[2],'big forge',2):''}${sdHTML('big')}</div><div class="ctext">${turnText}</div>${W?`</div><div class="panel cacts" id="acts">${actionsHTML()}</div></div></div>${pullsHTML(S)}</div>`:''}${card}${W?`<div class="cbox ${NET.role!=='local'?'two':''}"><div class="panel lgp"><h3 style="margin:0 0 6px">Летопись</h3><div class="log">${S.log.slice().reverse().slice(0,80).map(l=>`<div>${esc(l)}</div>`).join('')}</div></div>${NET.role!=='local'?chatHTML(S):''}</div>`:''}</div></div></div></div>`);
   $('#app').classList.add('g'); fitBoard(); bindChat();
   $$('.board [data-cell]').forEach(el=>el.onclick=()=>{ if (wide()) return cellInfo(+el.dataset.cell); scrollRoad(+el.dataset.cell, true); document.getElementById('road').scrollIntoView({behavior:'smooth', block:'center'}); });
   $$('.road [data-rc]').forEach(el=>el.onclick=()=>cellInfo(+el.dataset.rc));
@@ -1666,6 +1681,10 @@ function unmortModal(){
   m.querySelector('#umGo').onclick = ()=>{ sendAct({t:'unmortgageMany', cells:L.filter(x=>sel.has(x.i)).map(x=>x.i), as:me.id}); closeModal(); };
   draw();
 }
+/* последние молитвы в центре поля (ПК): кто кого выбил */
+function pullsHTML(S){ const L = (S.pullHist||[]).slice(-4).reverse(); const R = rosterNow();
+  return `<div class="panel cpulls"><h3>Последние молитвы</h3>${L.length ? L.map(h=>{ const ch = R[h.char], x = playerById(h.who); if (!ch || !x) return ''; const ec = ELEM[ch.e] ? ELEM[ch.e].c : '#999';
+    return `<div class="cpl r${ch.r}" style="--ec:${ec}"><div class="cpa"><span>${esc(ch.n[0])}</span>${ART[ch.id]?`<img src="${ART[ch.id]}" alt="" onerror="this.remove()">`:''}</div><div class="cpt"><b>${esc(ch.n)}</b><span class="cps">${'★'.repeat(ch.r)}</span><small><span style="color:${x.color}">${esc(x.name)}</span> · ${esc(CELLS[h.cell].n)}</small></div></div>`; }).join('') : '<div class="muted" style="font-size:13px">Пока никто не молился.</div>'}</div>`; }
 function chatHTML(S){ const L = (S.chat||[]).slice(-40);
   return `<div class="panel chat"><h3 style="margin:0 0 6px">Чат</h3><div class="chl" id="chl">${L.map(c=>{ const x = playerById(c.pid); return `<div><b style="color:${x?x.color:'#fff'}">${esc(x?x.name:'?')}:</b> ${c.st?stImg(c.st,'stc'):esc(c.t)}</div>`; }).join('')||'<div class="muted">Здесь можно переписываться с друзьями.</div>'}</div>
     <form class="row chf" id="chf"><input id="chi" maxlength="160" placeholder="Сообщение…" autocomplete="off"><button class="sm gold">↵</button></form></div>`; }
